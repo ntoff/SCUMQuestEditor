@@ -75,10 +75,11 @@ namespace SCUMQuestEditor
 
                 if (cmp < 0)
                 {
-                    var result = MessageBox.Show($"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}\n\nOpen GitHub releases page?", "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                    var latestReleaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
+                    var result = MessageBox.Show($"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}\n\nOpen release page?", "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Information);
                     if (result == MessageBoxResult.Yes)
                     {
-                        Process.Start(new ProcessStartInfo("https://github.com/ntoff/SCUMQuestEditor/releases") { UseShellExecute = true });
+                        Process.Start(new ProcessStartInfo(latestReleaseUrl) { UseShellExecute = true });
                     }
                 }
                 else if (cmp == 0)
@@ -87,10 +88,11 @@ namespace SCUMQuestEditor
                 }
                 else
                 {
+                    var releasesUrl = "https://github.com/ntoff/SCUMQuestEditor/releases";
                     var result = MessageBox.Show($"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.\n\nContinue to GitHub releases?", "Check Updates", MessageBoxButton.YesNo, MessageBoxImage.Question);
                     if (result == MessageBoxResult.Yes)
                     {
-                        Process.Start(new ProcessStartInfo("https://github.com/ntoff/SCUMQuestEditor/releases") { UseShellExecute = true });
+                        Process.Start(new ProcessStartInfo(releasesUrl) { UseShellExecute = true });
                     }
                 }
             }
