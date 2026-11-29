@@ -105,7 +105,7 @@
 
         <!-- 5. Action Buttons -->
         <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="8,8,8,8">
-            <Button x:Name="BtnAddUpdate" Content="Add/Update" Margin="0,0,6,0" Click="BtnAddUpdate_Click"
+            <Button x:Name="BtnAddUpdate" Content="Add" Margin="0,0,6,0" Click="BtnAddUpdate_Click"
                     Style="{StaticResource PrimaryButton}"/>
             <Button x:Name="BtnEditSelected" Content="Edit Selected" Margin="0,0,6,0" Click="BtnEditSelected_Click"
                     Style="{StaticResource PrimaryButton}"/>
@@ -113,8 +113,14 @@
                     Style="{StaticResource SubtleButton}"/>
         </StackPanel>
 
-        <!-- 6. OK/Cancel -->
+        <!-- 6. OK/Cancel (with inline Edit buttons) -->
         <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="8,8,8,8">
+            <StackPanel x:Name="StkApplyEdit" Orientation="Horizontal" Visibility="Collapsed" Margin="0,0,0,0">
+                <Button x:Name="BtnApplyEdit" Content="Apply Edit" Click="BtnApplyEdit_Click" Margin="0,0,10,0"
+                        Style="{StaticResource PrimaryButton}"/>
+                <Button x:Name="BtnCancelEdit" Content="Cancel Edit" Margin="0,0,10,0" Click="BtnCancelEdit_Click"
+                        Style="{StaticResource SubtleButton}"/>
+            </StackPanel>
             <Button x:Name="BtnOk" Content="OK" Margin="0,0,10,0" Click="BtnOk_Click"
                     Style="{StaticResource PrimaryButton}"/>
             <Button x:Name="BtnCancel" Content="Cancel" Margin="0,0,10,0" Click="BtnCancel_Click"

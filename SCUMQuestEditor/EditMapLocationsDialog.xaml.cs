@@ -12,6 +12,8 @@ namespace SCUMQuestEditor
     {
         public ObservableCollection<MapLocation> MapLocations { get; set; } = new ObservableCollection<MapLocation>();
 
+        private bool _hasUnappliedChanges = false;
+
         public EditMapLocationsDialog(List<MapLocation> initialLocations)
         {
             InitializeComponent();
@@ -49,6 +51,9 @@ namespace SCUMQuestEditor
             DataObject.AddPastingHandler(TxtY, FloatPasting);
             DataObject.AddPastingHandler(TxtZ, FloatPasting);
             DataObject.AddPastingHandler(TxtSizeFactor, FloatPasting);
+
+            // Wire up double-click to edit
+            LocationList.MouseDoubleClick += LocationList_MouseDoubleClick;
         }
 
         private static readonly Regex s_floatRegex = new(@"^\d*\.?\d*$", RegexOptions.Compiled);
@@ -107,6 +112,15 @@ namespace SCUMQuestEditor
             }
         }
 
+        private void ClearInputFields()
+        {
+            TxtX.Text = "0.0000";
+            TxtY.Text = "0.0000";
+            TxtZ.Text = "0.0000";
+            TxtSizeFactor.Text = "1.00";
+            TxtLocationString.Clear();
+        }
+
         private void BtnAddUpdate_Click(object sender, RoutedEventArgs e)
         {
             if (double.TryParse(TxtX.Text, out double x) &&
@@ -120,20 +134,13 @@ namespace SCUMQuestEditor
                     SizeFactor = sizeFactor
                 };
 
-                if (LocationList.SelectedItem != null && LocationList.SelectedItem is MapLocation selectedLoc)
-                {
-                    selectedLoc.Location.X = x;
-                    selectedLoc.Location.Y = y;
-                    selectedLoc.Location.Z = z;
-                    selectedLoc.SizeFactor = sizeFactor;
-                }
-                else
-                {
-                    MapLocations.Add(newLocation);
-                }
+                MapLocations.Add(newLocation);
 
                 LocationList.ItemsSource = null;
                 LocationList.ItemsSource = MapLocations;
+
+                // Clear inputs to show values have been applied
+                ClearInputFields();
             }
             else
             {
@@ -151,6 +158,9 @@ namespace SCUMQuestEditor
                 TxtSizeFactor.Text = selectedLoc.SizeFactor.ToString("F2");
 
                 TxtLocationString.Text = $"{{X={selectedLoc.Location.X} Y={selectedLoc.Location.Y} Z={selectedLoc.Location.Z}}}";
+
+                _hasUnappliedChanges = true;
+                StkApplyEdit.Visibility = Visibility.Visible;
             }
             else
             {
@@ -174,8 +184,62 @@ namespace SCUMQuestEditor
 
         private void BtnOk_Click(object sender, RoutedEventArgs e)
         {
+            if (_hasUnappliedChanges)
+            {
+                var result = MessageBox.Show(
+                    "You have unapplied settings. Do you really want to go back?",
+                    "Unapplied Changes",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question);
+
+                if (result != MessageBoxResult.Yes)
+                {
+                    return;
+                }
+            }
+
             DialogResult = true;
             Close();
+        }
+
+        private void BtnCancelEdit_Click(object sender, RoutedEventArgs e)
+        {
+            ClearInputFields();
+            _hasUnappliedChanges = false;
+            StkApplyEdit.Visibility = Visibility.Collapsed;
+        }
+
+        private void BtnApplyEdit_Click(object sender, RoutedEventArgs e)
+        {
+            if (LocationList.SelectedItem is MapLocation selectedLoc)
+            {
+                if (double.TryParse(TxtX.Text, out double x) &&
+                    double.TryParse(TxtY.Text, out double y) &&
+                    double.TryParse(TxtZ.Text, out double z) &&
+                    double.TryParse(TxtSizeFactor.Text, out double sizeFactor))
+                {
+                    selectedLoc.Location.X = x;
+                    selectedLoc.Location.Y = y;
+                    selectedLoc.Location.Z = z;
+                    selectedLoc.SizeFactor = sizeFactor;
+
+                    // Refresh the DataGrid to show updated values
+                    LocationList.ItemsSource = null;
+                    LocationList.ItemsSource = MapLocations;
+
+                    ClearInputFields();
+                    _hasUnappliedChanges = false;
+                    StkApplyEdit.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    MessageBox.Show("Please enter valid coordinates and size factor.", "Invalid Input", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+            else
+            {
+                MessageBox.Show("Please select a location to update.", "No Selection", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
         }
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
@@ -194,6 +258,11 @@ namespace SCUMQuestEditor
             }, MapLocations.ToList());
             mapDialog.Owner = this;
             mapDialog.ShowDialog();
+        }
+
+        private void LocationList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            BtnEditSelected_Click(sender, e);
         }
     }
 }
