@@ -105,6 +105,8 @@
                     </MenuItem>
                     <Separator Style="{StaticResource DividerStyle}"/>
                     <MenuItem Header="_Update Data Files" Click="DownloadDataFiles_Click"/>
+                    <Separator Style="{StaticResource DividerStyle}"/>
+                    <MenuItem Header="_Check Program Updates" Click="CheckProgramUpdates_Click"/>
                 </MenuItem>
                 <MenuItem Header="_Help" Foreground="{DynamicResource MaterialDesignBody}">
                     <MenuItem Header="_Quest Info" Click="QuestInfo_Click" />

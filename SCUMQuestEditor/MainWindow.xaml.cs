@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Runtime.CompilerServices;
@@ -663,6 +664,93 @@ namespace SCUMQuestEditor
                 dlg.ShowDialog();
             }, System.Windows.Threading.DispatcherPriority.Loaded);
 #pragma warning restore CS4014
+        }
+
+        private async void CheckProgramUpdates_Click(object sender, RoutedEventArgs e)
+        {
+            using var client = new HttpClient();
+            client.Timeout = TimeSpan.FromSeconds(10);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("SCUMQuestEditor");
+
+            var response = await client.GetAsync("https://api.github.com/repos/ntoff/SCUMQuestEditor/tags");
+            response.EnsureSuccessStatusCode();
+            var json = await response.Content.ReadAsStringAsync();
+
+            using var doc = JsonDocument.Parse(json);
+            var tags = doc.RootElement.EnumerateArray()
+                .Select(e => e.GetProperty("name").GetString())
+                .Where(n => !string.IsNullOrEmpty(n) && n != "autobuild")
+                .ToList();
+
+            if (tags.Count == 0)
+            {
+                var dlg = new UpdateCheckResultDialog("Check Updates", "No tags found on GitHub.");
+                dlg.Owner = this;
+                dlg.ShowDialog();
+                return;
+            }
+
+            var latestTag = tags[0]!;
+            var latestVersion = latestTag.TrimStart('v');
+
+            int cmp = CompareVersions(BuildInfo.Version, latestVersion);
+
+            if (cmp < 0)
+            {
+                var latestReleaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
+                var dlg = new UpdateCheckResultDialog(
+                    "Update Available",
+                    $"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}",
+                    latestReleaseUrl,
+                    true);
+                dlg.Owner = this;
+                var result = dlg.ShowDialog() == true;
+                if (result)
+                {
+                    Process.Start(new ProcessStartInfo(latestReleaseUrl) { UseShellExecute = true });
+                }
+            }
+            else if (cmp == 0)
+            {
+                var dlg = new UpdateCheckResultDialog(
+                    "Check Updates",
+                    $"You are running the latest version: v{BuildInfo.Version}");
+                dlg.Owner = this;
+                dlg.ShowDialog();
+            }
+            else
+            {
+                var releasesUrl = "https://github.com/ntoff/SCUMQuestEditor/releases";
+                var dlg = new UpdateCheckResultDialog(
+                    "Check Updates",
+                    $"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.",
+                    releasesUrl,
+                    true);
+                dlg.Owner = this;
+                var result = dlg.ShowDialog() == true;
+                if (result)
+                {
+                    Process.Start(new ProcessStartInfo(releasesUrl) { UseShellExecute = true });
+                }
+            }
+        }
+
+        private int CompareVersions(string current, string latest)
+        {
+            var partsA = current.Split('.');
+            var partsB = latest.Split('.');
+            var length = Math.Max(partsA.Length, partsB.Length);
+
+            for (int i = 0; i < length; i++)
+            {
+                int a = i < partsA.Length ? int.Parse(partsA[i]) : 0;
+                int b = i < partsB.Length ? int.Parse(partsB[i]) : 0;
+
+                if (a < b) return -1;
+                if (a > b) return 1;
+            }
+
+            return 0;
         }
 
         public void ApplyDarkMode(bool isDark)
