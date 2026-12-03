@@ -76,6 +76,7 @@ namespace SCUMQuestEditor
             UpdateJsonPreview();
             InitConditions();
             LoadDataFiles();
+            UpdateWindowTitle();
         }
 
         private void LoadDataFiles()
@@ -204,7 +205,6 @@ namespace SCUMQuestEditor
                 RewardPool = new List<RewardPool> { new RewardPool() },
                 Conditions = new List<ModelsCondition>()
             };
-
             if (CbNpc != null)
             {
                 foreach (ComboBoxItem item in CbNpc.Items)
@@ -239,6 +239,7 @@ namespace SCUMQuestEditor
             if (TxtTotalRewards != null) TxtTotalRewards.Text = $"Total Rewards: {totalRewards}/5";
 
             UpdateJsonPreview();
+            UpdateWindowTitle();
         }
 
 
@@ -314,6 +315,7 @@ namespace SCUMQuestEditor
                 UpdateControlsFromQuest(loadedQuest);
                 CurrentTradeDeal = loadedQuest;
                 UpdateJsonPreview();
+                UpdateWindowTitle();
             }
             catch (Exception ex)
             {
@@ -321,12 +323,17 @@ namespace SCUMQuestEditor
             }
         }
 
+        private void UpdateWindowTitle()
+        {
+            string questName = string.IsNullOrEmpty(_currentFilePath) ? "Unsaved Quest" : Path.GetFileName(_currentFilePath);
+            TxtWindowTitle.Text = $"SCUM Quest Editor — {questName}";
+            Title = $"SCUM Quest Editor — {questName}";
+        }
+
         private void MenuItem_Save_Click(object sender, RoutedEventArgs e)
         {
             try
             {
-                string fileName;
-
                 List<string> emptyFields = new();
 
                 bool rewardPoolEmpty = (CurrentTradeDeal.RewardPool == null || CurrentTradeDeal.RewardPool.Count == 0) || CurrentTradeDeal.RewardPool.All(r => r.CurrencyNormal == 0 && r.CurrencyGold == 0 && r.Fame == 0 && r.Skills == null && r.TradeDeals == null && r.RewardItems == null);
@@ -352,12 +359,16 @@ namespace SCUMQuestEditor
 
                 if (!string.IsNullOrEmpty(_currentFilePath))
                 {
-                    fileName = Path.GetFileName(_currentFilePath);
+                    // Existing file: save directly without showing a dialog
+                    UpdateJsonPreview();
+                    string json = JsonSerializer.Serialize(CurrentTradeDeal, typeof(TradeDeal), s_serializeIndentedOptions);
+                    File.WriteAllText(_currentFilePath, json);
+                    UpdateWindowTitle();
+                    return;
                 }
-                else
-                {
-                    fileName = GenerateFileName();
-                }
+
+                // New quest: prompt for a filename
+                string fileName = GenerateFileName();
 
                 SaveFileDialog saveFileDialog = new SaveFileDialog
                 {
@@ -375,6 +386,62 @@ namespace SCUMQuestEditor
                     string json = JsonSerializer.Serialize(CurrentTradeDeal, typeof(TradeDeal), s_serializeIndentedOptions);
                     File.WriteAllText(saveFileDialog.FileName, json);
                     _currentFilePath = saveFileDialog.FileName;
+                    UpdateWindowTitle();
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving quest file: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void MenuItem_SaveAs_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                List<string> emptyFields = new();
+
+                bool rewardPoolEmpty = (CurrentTradeDeal.RewardPool == null || CurrentTradeDeal.RewardPool.Count == 0) || CurrentTradeDeal.RewardPool.All(r => r.CurrencyNormal == 0 && r.CurrencyGold == 0 && r.Fame == 0 && r.Skills == null && r.TradeDeals == null && r.RewardItems == null);
+
+                if (rewardPoolEmpty)
+                {
+                    emptyFields.Add("Reward Pool");
+                }
+
+                if (CurrentTradeDeal.Conditions == null || CurrentTradeDeal.Conditions.Count == 0)
+                {
+                    emptyFields.Add("Conditions");
+                }
+
+                if (emptyFields.Count > 0)
+                {
+                    string fieldsList = string.Join(", ", emptyFields);
+                    string message = $"The following fields cannot be empty:\n{fieldsList}";
+                    SaveValidationDialog dialog = new SaveValidationDialog(message) { Owner = this };
+                    dialog.ShowDialog();
+                    return;
+                }
+
+                // Always prompt for a filename using the filename format setting
+                string fileName = GenerateFileName();
+
+                SaveFileDialog saveFileDialog = new SaveFileDialog
+                {
+                    Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                    Title = "Save As Quest File",
+                    DefaultExt = "json",
+                    FileName = fileName
+                };
+
+                bool? result = saveFileDialog.ShowDialog();
+                if (result == true)
+                {
+                    UpdateJsonPreview();
+
+                    string json = JsonSerializer.Serialize(CurrentTradeDeal, typeof(TradeDeal), s_serializeIndentedOptions);
+                    File.WriteAllText(saveFileDialog.FileName, json);
+                    _currentFilePath = saveFileDialog.FileName;
+                    UpdateWindowTitle();
                 }
             }
             catch (Exception ex)
@@ -834,21 +901,15 @@ namespace SCUMQuestEditor
         private void TxtInput_TextChanged(object sender, TextChangedEventArgs e)
         {
             UpdateJsonPreview();
-            if (sender == TxtTitle)
-            {
-                _currentFilePath = null;
-            }
         }
         private void CbNpc_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateJsonPreview();
-            _currentFilePath = null;
         }
 
         private void CbTier_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             UpdateJsonPreview();
-            _currentFilePath = null;
         }
 
         private void BtnAddSkillReward_Click(object sender, RoutedEventArgs e)

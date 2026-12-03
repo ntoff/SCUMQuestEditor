@@ -42,6 +42,7 @@ namespace SCUMQuestEditor.ViewModels
         public ICommand NewCommand { get; }
         public ICommand OpenCommand { get; }
         public ICommand SaveCommand { get; }
+        public ICommand SaveAsCommand { get; }
         public ICommand SaveJsonCommand { get; }
         public ICommand ExitCommand { get; }
         public FileNameFormatClickCommand FileNameFormatCommand { get; }
@@ -78,6 +79,7 @@ namespace SCUMQuestEditor.ViewModels
             NewCommand = new RelayCommand(_ => New());
             OpenCommand = new RelayCommand(_ => Open());
             SaveCommand = new RelayCommand(_ => Save());
+            SaveAsCommand = new RelayCommand(_ => SaveAs());
             SaveJsonCommand = new RelayCommand(_ => SaveJson());
             ExitCommand = new RelayCommand(_ => Application.Current.Shutdown());
             FileNameFormatCommand = new FileNameFormatClickCommand(this);
@@ -145,12 +147,62 @@ namespace SCUMQuestEditor.ViewModels
                 return;
             }
 
-            string fileName = string.IsNullOrEmpty(_currentFilePath) ? GenerateFileName() : Path.GetFileName(_currentFilePath);
+            if (!string.IsNullOrEmpty(_currentFilePath))
+            {
+                // Existing file: save directly to the original filename
+                UpdateJsonPreview();
+                string json = JsonSerializer.Serialize(CurrentTradeDeal, typeof(TradeDeal), s_serializeIndentedOptions);
+                File.WriteAllText(_currentFilePath, json);
+                return;
+            }
+
+            // New quest: prompt for a filename
+            string fileName = GenerateFileName();
 
             SaveFileDialog saveFileDialog = new SaveFileDialog
             {
                 Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
                 Title = "Save Quest File",
+                DefaultExt = "json",
+                FileName = fileName
+            };
+
+            if (saveFileDialog.ShowDialog() == true)
+            {
+                UpdateJsonPreview();
+                string json = JsonSerializer.Serialize(CurrentTradeDeal, typeof(TradeDeal), s_serializeIndentedOptions);
+                File.WriteAllText(saveFileDialog.FileName, json);
+                _currentFilePath = saveFileDialog.FileName;
+            }
+        }
+
+        private void SaveAs()
+        {
+            List<string> emptyFields = new();
+            bool rewardPoolEmpty = (CurrentTradeDeal.RewardPool == null || CurrentTradeDeal.RewardPool.Count == 0) ||
+                                   CurrentTradeDeal.RewardPool.All(r =>
+                                       r.CurrencyNormal == 0 && r.CurrencyGold == 0 && r.Fame == 0 &&
+                                       r.Skills == null && r.TradeDeals == null);
+
+            if (rewardPoolEmpty) emptyFields.Add("Reward Pool");
+            if (CurrentTradeDeal.Conditions == null || CurrentTradeDeal.Conditions.Count == 0) emptyFields.Add("Conditions");
+
+            if (emptyFields.Count > 0)
+            {
+                string fieldsList = string.Join(", ", emptyFields);
+                string message = $"The following fields cannot be empty:\n{fieldsList}";
+                var dialog = new SaveValidationDialog(message) { Owner = Application.Current.MainWindow };
+                dialog.ShowDialog();
+                return;
+            }
+
+            // Always prompt for a filename, using the filename format setting as default
+            string fileName = GenerateFileName();
+
+            SaveFileDialog saveFileDialog = new SaveFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Save As Quest File",
                 DefaultExt = "json",
                 FileName = fileName
             };
@@ -623,14 +675,14 @@ namespace SCUMQuestEditor.ViewModels
         public string Title
         {
             get => _title;
-            set { _title = value; OnPropertyChanged(); _currentFilePath = null; UpdateJsonPreview(); }
+            set { _title = value; OnPropertyChanged(); UpdateJsonPreview(); }
         }
 
         private int _tier = 1;
         public int Tier
         {
             get => _tier;
-            set { _tier = value; OnPropertyChanged(); _currentFilePath = null; UpdateJsonPreview(); }
+            set { _tier = value; OnPropertyChanged(); UpdateJsonPreview(); }
         }
 
         private string _description = "Quest description...";
@@ -644,7 +696,7 @@ namespace SCUMQuestEditor.ViewModels
         public double TimeLimitHours
         {
             get => _timeLimitHours;
-            set { _timeLimitHours = value; OnPropertyChanged(); _currentFilePath = null; UpdateJsonPreview(); }
+            set { _timeLimitHours = value; OnPropertyChanged(); UpdateJsonPreview(); }
         }
 
         private int _normalReward = 0;

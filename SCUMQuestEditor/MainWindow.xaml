@@ -41,12 +41,13 @@
                     <TextBlock Text="SQE" Foreground="{DynamicResource MaterialDesignBody}" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
 
-                <TextBlock Text="SCUM Quest Editor"
-                           VerticalAlignment="Center"
-                           Margin="12,0,0,0"
-                           Foreground="{DynamicResource MaterialDesignBody}"
-                           FontSize="13" FontWeight="Medium"
-                           Grid.Column="1"/>
+                <Grid Grid.Column="1" Margin="0,0,0,0">
+                    <TextBlock x:Name="TxtWindowTitle"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource MaterialDesignBody}"
+                               FontSize="13" FontWeight="Medium"
+                               Text="SCUM Quest Editor — Unsaved Quest"/>
+                </Grid>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="BtnClose" Grid.Column="2"
@@ -91,6 +92,7 @@
                     <MenuItem Header="_Open" Click="MenuItem_Open_Click" />
                     <Separator Style="{StaticResource DividerStyle}"/>
                     <MenuItem Header="_Save" Click="MenuItem_Save_Click" />
+                    <MenuItem Header="Save _As..." Click="MenuItem_SaveAs_Click" />
                     <Separator Style="{StaticResource DividerStyle}"/>
                     <MenuItem Header="E_xit" Click="MenuItem_Exit_Click" />
                 </MenuItem>
