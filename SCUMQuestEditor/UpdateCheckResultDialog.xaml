@@ -29,13 +29,14 @@
                            Foreground="{DynamicResource MaterialDesignBody}"/>
 
                 <TextBlock x:Name="LblUrl" Text="{Binding DialogLinkUrl}" FontSize="13"
-                           TextAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,0"
-                           Foreground="{DynamicResource PrimaryHueMidBrush}"
+                           TextAlignment="Center" HorizontalAlignment="Center" Margin="0,16,0,0"
+                           TextWrapping="Wrap"
+                           Foreground="{DynamicResource MaterialDesignBody}"
                            Cursor="Hand" MouseLeftButtonDown="LblUrl_MouseLeftButtonDown"
                            Visibility="Collapsed">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
-                            <Setter Property="Foreground" Value="{DynamicResource PrimaryHueMidBrush}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource MaterialDesignBody}"/>
                             <Style.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter Property="TextDecorations" Value="Underline"/>
@@ -50,10 +51,10 @@
             <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
                 <Button x:Name="BtnOk" Content="OK" Width="100"
                         Click="BtnOk_Click" Style="{StaticResource PrimaryButton}"/>
-                <Button x:Name="BtnYes" Content="Yes" Width="100" Margin="10,0,10,0"
+                <Button x:Name="BtnYes" Content="Go To Release" Width="130"
                         Click="BtnYes_Click" Style="{StaticResource PrimaryButton}"
                         Visibility="Collapsed"/>
-                <Button x:Name="BtnNo" Content="No" Width="100"
+                <Button x:Name="BtnNo" Content="Cancel" Width="100"
                         Click="BtnNo_Click" Style="{StaticResource SecondaryButton}"
                         Visibility="Collapsed"/>
             </StackPanel>

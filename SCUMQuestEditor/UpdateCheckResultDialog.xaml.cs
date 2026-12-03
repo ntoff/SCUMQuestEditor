@@ -58,7 +58,7 @@ namespace SCUMQuestEditor
         private void BtnNo_Click(object sender, RoutedEventArgs e)
         {
             Result = false;
-            DialogResult = true;
+            DialogResult = false;
             Close();
         }
     }

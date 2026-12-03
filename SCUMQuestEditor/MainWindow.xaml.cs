@@ -697,17 +697,17 @@ namespace SCUMQuestEditor
 
             if (cmp < 0)
             {
-                var latestReleaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
+                var releaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
                 var dlg = new UpdateCheckResultDialog(
                     "Update Available",
                     $"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}",
-                    latestReleaseUrl,
+                    releaseUrl,
                     true);
                 dlg.Owner = this;
                 var result = dlg.ShowDialog() == true;
                 if (result)
                 {
-                    Process.Start(new ProcessStartInfo(latestReleaseUrl) { UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true });
                 }
             }
             else if (cmp == 0)
@@ -720,17 +720,34 @@ namespace SCUMQuestEditor
             }
             else
             {
-                var releasesUrl = "https://github.com/ntoff/SCUMQuestEditor/releases";
+                // Try to find the latest actual release URL via GitHub API
+                string? latestReleaseUrl = null;
+                try
+                {
+                    var releasesResponse = await client.GetAsync("https://api.github.com/repos/ntoff/SCUMQuestEditor/releases/latest");
+                    if (releasesResponse.IsSuccessStatusCode)
+                    {
+                        var releasesJson = await releasesResponse.Content.ReadAsStringAsync();
+                        using var releasesDoc = JsonDocument.Parse(releasesJson);
+                        latestReleaseUrl = releasesDoc.RootElement.GetProperty("html_url").GetString();
+                    }
+                }
+                catch
+                {
+                    // Fall through to general releases page
+                }
+
+                var displayUrl = latestReleaseUrl ?? "https://github.com/ntoff/SCUMQuestEditor/releases";
                 var dlg = new UpdateCheckResultDialog(
                     "Check Updates",
                     $"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.",
-                    releasesUrl,
+                    displayUrl,
                     true);
                 dlg.Owner = this;
                 var result = dlg.ShowDialog() == true;
                 if (result)
                 {
-                    Process.Start(new ProcessStartInfo(releasesUrl) { UseShellExecute = true });
+                    Process.Start(new ProcessStartInfo(displayUrl) { UseShellExecute = true });
                 }
             }
         }
