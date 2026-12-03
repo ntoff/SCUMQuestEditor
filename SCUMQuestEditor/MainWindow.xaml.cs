@@ -397,7 +397,7 @@ namespace SCUMQuestEditor
                 "Hunter" => "RH",
                 "MasterHunter" => "MH",
                 "Mechanic" => "MC",
-                _ => "AR"
+                _ => npc
             };
         }
 
