@@ -488,7 +488,7 @@ namespace SCUMQuestEditor
             }
         }
 
-        private static T FindVisualParent<T>(DependencyObject element) where T : DependencyObject
+        private static T? FindVisualParent<T>(DependencyObject element) where T : DependencyObject
         {
             var parent = VisualTreeHelper.GetParent(element);
             while (parent != null)

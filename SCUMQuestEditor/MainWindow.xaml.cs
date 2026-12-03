@@ -1607,7 +1607,10 @@ namespace SCUMQuestEditor
 
         private void BtnClearEliminationTargets_Click(object sender, RoutedEventArgs e)
         {
-            if (LvConditions.SelectedItem is not EliminationCondition currentCondition || currentCondition.TargetCharacters.Count == 0)
+            var currentCondition = LvConditions.SelectedItem as EliminationCondition;
+            if (currentCondition == null) return;
+
+            if (currentCondition!.TargetCharacters!.Count == 0)
                 return;
 
             var confirmDialog = new ClearListConfirmDialog { Owner = this };
@@ -1624,7 +1627,10 @@ namespace SCUMQuestEditor
 
         private void BtnClearEliminationWeapons_Click(object sender, RoutedEventArgs e)
         {
-            if (LvConditions.SelectedItem is not EliminationCondition currentCondition || currentCondition.AllowedWeapons.Count == 0)
+            var currentCondition = LvConditions.SelectedItem as EliminationCondition;
+            if (currentCondition == null) return;
+
+            if (currentCondition!.AllowedWeapons!.Count == 0)
                 return;
 
             var confirmDialog = new ClearListConfirmDialog { Owner = this };
