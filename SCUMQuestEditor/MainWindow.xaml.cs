@@ -720,7 +720,7 @@ namespace SCUMQuestEditor
                 bool npcFound = false;
                 foreach (ComboBoxItem item in CbNpc.Items)
                 {
-                    if (item.Tag?.ToString() == quest.AssociatedNpc)
+                    if (string.Equals(item.Tag?.ToString(), quest.AssociatedNpc, StringComparison.OrdinalIgnoreCase))
                     {
                         CbNpc.SelectionChanged -= CbNpc_SelectionChanged;
                         CbNpc.SelectedItem = item;
@@ -732,7 +732,7 @@ namespace SCUMQuestEditor
 
                 if (!npcFound && quest.AssociatedNpc != null)
                 {
-                    ComboBoxItem newItem = new ComboBoxItem { Content = quest.AssociatedNpc };
+                    ComboBoxItem newItem = new ComboBoxItem { Content = quest.AssociatedNpc, Tag = quest.AssociatedNpc };
                     CbNpc.Items.Add(newItem);
                     CbNpc.SelectionChanged -= CbNpc_SelectionChanged;
                     CbNpc.SelectedItem = newItem;
