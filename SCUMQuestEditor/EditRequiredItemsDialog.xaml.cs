@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Text.RegularExpressions;
 using SCUMQuestEditor.Models;
 
@@ -323,15 +324,10 @@ namespace SCUMQuestEditor
                     LstAcceptedItems.SelectedItems.Add(item);
                 }
             }
-        }        private void LoadSelectedRequiredItemIntoEditor()
+        }
+
+        private void LoadRequiredItemIntoEditor(RequiredItem selectedReq)
         {
-
-            // Load the first selected item if multiple are selected, or the single selected item
-            if (LvRequiredItems.SelectedItems.Count == 0) return;
-
-            var selectedReq = LvRequiredItems.SelectedItems[0] as RequiredItem;
-            if (selectedReq == null) return;
-
             List<string> previousSelections = new List<string>();
             foreach (var sel in LstAcceptedItems.SelectedItems)
             {
@@ -377,7 +373,17 @@ namespace SCUMQuestEditor
             TxtMinResourcePct.Text = selectedReq.MinAcceptedItemResourceRatio.ToString();
             ChkMinResourceMl.IsChecked = selectedReq.MinAcceptedItemResourceAmount > 0;
             TxtMinResourceMl.Text = selectedReq.MinAcceptedItemResourceAmount.ToString();
+        }
 
+        private void LoadSelectedRequiredItemIntoEditor()
+        {
+            // Load the first selected item if multiple are selected, or the single selected item
+            if (LvRequiredItems.SelectedItems.Count == 0) return;
+
+            var selectedReq = LvRequiredItems.SelectedItems[0] as RequiredItem;
+            if (selectedReq == null) return;
+
+            LoadRequiredItemIntoEditor(selectedReq);
         }
 
         private void BtnEditSelectedRequiredItem_Click(object sender, RoutedEventArgs e)
@@ -387,6 +393,31 @@ namespace SCUMQuestEditor
                 MessageBox.Show("Please select exactly one item to edit.", "Selection Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
+
+            LoadSelectedRequiredItemIntoEditor();
+            _isEditing = true;
+            UpdateEditButtonsState();
+        }
+
+        private void LvRequiredItems_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            var listView = sender as ListView;
+            if (listView == null) return;
+
+            var clickedElement = e.OriginalSource as DependencyObject;
+            if (clickedElement == null) return;
+
+            // Find the ListViewItem container from the clicked element
+            var listViewItem = FindVisualParent<ListViewItem>(clickedElement);
+            if (listViewItem == null) return;
+
+            // Get the data item (not the container)
+            var clickedItem = listViewItem.DataContext as RequiredItem;
+            if (clickedItem == null) return;
+
+            // Clear all selections and select only the double-clicked item
+            listView.SelectedItems.Clear();
+            listView.SelectedItems.Add(clickedItem);
 
             LoadSelectedRequiredItemIntoEditor();
             _isEditing = true;
@@ -455,6 +486,18 @@ namespace SCUMQuestEditor
             {
                 e.Handled = true;
             }
+        }
+
+        private static T FindVisualParent<T>(DependencyObject element) where T : DependencyObject
+        {
+            var parent = VisualTreeHelper.GetParent(element);
+            while (parent != null)
+            {
+                if (parent is T typedParent)
+                    return typedParent;
+                parent = VisualTreeHelper.GetParent(parent);
+            }
+            return null;
         }
     }
 }

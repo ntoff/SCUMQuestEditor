@@ -19,7 +19,8 @@
             <!-- Top ListView -->
             <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="8,8,8,4" Padding="0">
                 <ListView x:Name="LvRequiredItems" Margin="4" Style="{StaticResource MaterialDesignListView}"
-                          SelectionMode="Multiple" BorderBrush="{DynamicResource MaterialDesignDivider}">
+                          SelectionMode="Multiple" BorderBrush="{DynamicResource MaterialDesignDivider}"
+                          MouseDoubleClick="LvRequiredItems_MouseDoubleClick">
                     <ListView.View>
                         <GridView>
                             <GridViewColumn Header="Accepted Items" DisplayMemberBinding="{Binding AcceptedItemsDisplay}" Width="180"/>
