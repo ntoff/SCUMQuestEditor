@@ -285,6 +285,7 @@ namespace SCUMQuestEditor
                     _onCoordinatesSelected(coords.x, coords.y, 0.0);
                 }
                 Clipboard.SetText($"X={coords.x:F3} Y={coords.y:F3} Z=0");
+                Close();
             };
             menu.Items.Add(copyItem);
             menu.IsOpen = true;
