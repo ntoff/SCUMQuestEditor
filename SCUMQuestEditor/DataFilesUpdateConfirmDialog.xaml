@@ -1,0 +1,54 @@
+<Window x:Class="SCUMQuestEditor.DataFilesUpdateConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        Title="Update Data Files" Width="450" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="{DynamicResource MaterialDesignBackground}"
+        Foreground="{DynamicResource MaterialDesignBody}">
+
+    <Border Background="{DynamicResource MaterialDesignPaper}" CornerRadius="12">
+        <Border.BorderBrush>
+            <SolidColorBrush Color="{DynamicResource MaterialDesignDividerColor}"/>
+        </Border.BorderBrush>
+        <Grid Margin="30">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Content -->
+            <StackPanel Grid.Row="0" VerticalAlignment="Center">
+                <TextBlock Text="Update Data Files?" FontSize="22" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,0,0,12"
+                           Foreground="{DynamicResource MaterialDesignBody}"/>
+
+                <TextBlock Text="This will connect to the internet to download the latest data files. Existing files will be overwritten and the editor will reload."
+                           FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
+                           HorizontalAlignment="Center" Margin="0,0,0,20"
+                           Foreground="{DynamicResource MaterialDesignBody}"/>
+
+                <Border Style="{StaticResource CardStyle}" Padding="16">
+                    <TextBlock FontSize="13" TextWrapping="Wrap" TextAlignment="Center"
+                               Foreground="{DynamicResource MaterialDesignBody}">
+                        <Run FontWeight="SemiBold" Text="The following files will be updated:"/><LineBreak/>
+                        <Run Text="- EliminationTargets.txt"/><LineBreak/>
+                        <Run Text="- EliminationWeapons.txt"/><LineBreak/>
+                        <Run Text="- FetchItems.txt"/><LineBreak/>
+                        <Run Text="- RewardItems.txt"/><LineBreak/>
+                        <Run Text="- TradeItems.json"/>
+                    </TextBlock>
+                </Border>
+            </StackPanel>
+
+            <!-- Buttons -->
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,24,0,0">
+                <Button x:Name="BtnYes" Content="OK" Width="100" Margin="0,0,10,0"
+                        Click="BtnYes_Click" Style="{StaticResource PrimaryButton}"/>
+                <Button x:Name="BtnNo" Content="Cancel" Width="100" Margin="0,0,10,0"
+                        Click="BtnNo_Click" Style="{StaticResource SecondaryButton}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

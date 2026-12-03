@@ -105,6 +105,16 @@
                 <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
             </Style>
 
+            <!-- Secondary Button (raised, same color as SubtleButton) -->
+            <Style x:Key="SecondaryButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignRaisedButton}">
+                <Setter Property="FontSize" Value="13"/>
+                <Setter Property="Margin" Value="0,0,8,8"/>
+                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Secondary}"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Secondary}"/>
+                <Setter Property="materialDesign:ButtonAssist.CornerRadius" Value="6"/>
+            </Style>
+
             <!-- Refined ListView -->
             <Style TargetType="ListView" BasedOn="{StaticResource MaterialDesignListView}">
                 <Setter Property="BorderThickness" Value="1"/>

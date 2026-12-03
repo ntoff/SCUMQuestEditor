@@ -536,21 +536,9 @@ namespace SCUMQuestEditor
 
         private async void DownloadDataFiles_Click(object sender, RoutedEventArgs e)
         {
-            var result = MessageBox.Show(
-                "This will connect to the internet to download the latest data files.\n\n" +
-                "The following files will be updated:\n" +
-                "- EliminationTargets.txt\n" +
-                "- EliminationWeapons.txt\n" +
-                "- FetchItems.txt\n" +
-                "- RewardItems.txt\n" +
-                "- TradeItems.json\n\n" +
-                "Existing files will be overwritten and the editor will reload with the new data.\n\n" +
-                "Do you want to continue?",
-                "Update Data Files",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result != MessageBoxResult.Yes)
+            var confirmDialog = new DataFilesUpdateConfirmDialog { Owner = this };
+            confirmDialog.ShowDialog();
+            if (!confirmDialog.Confirm)
                 return;
 
             string dataDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "_data");
@@ -566,6 +554,7 @@ namespace SCUMQuestEditor
             };
 
             var httpClient = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+            bool anyFailure = false;
 
             foreach (var (fileName, url) in files)
             {
@@ -579,12 +568,8 @@ namespace SCUMQuestEditor
                 }
                 catch (Exception ex)
                 {
+                    anyFailure = true;
                     Log($"Failed to update {fileName}: {ex.Message}");
-                    MessageBox.Show(
-                        $"Failed to update {fileName}:\n{ex.Message}\n\nThe rest of the files were updated successfully.",
-                        "Update Error",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning);
                 }
             }
 
@@ -600,6 +585,17 @@ namespace SCUMQuestEditor
             FetchItemsWarningShown = false;
             TradeItemsWarningShown = false;
             LoadDataFiles();
+
+            // Show themed completion dialog after UI has updated
+            var success = !anyFailure;
+#pragma warning disable CS4014 // We intentionally defer this call
+            Dispatcher.InvokeAsync(() =>
+            {
+                var dlg = new DataFilesUpdatedDialog(success);
+                dlg.Owner = this;
+                dlg.ShowDialog();
+            }, System.Windows.Threading.DispatcherPriority.Loaded);
+#pragma warning restore CS4014
         }
 
         public void ApplyDarkMode(bool isDark)

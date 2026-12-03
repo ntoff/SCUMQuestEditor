@@ -62,7 +62,9 @@ namespace SCUMQuestEditor
 
                 if (tags.Count == 0)
                 {
-                    MessageBox.Show("No tags found on GitHub.", "Check Updates", MessageBoxButton.OK, MessageBoxImage.Information);
+                    var dialog = new UpdateCheckResultDialog("Check Updates", "No tags found on GitHub.");
+                    dialog.Owner = this;
+                    dialog.ShowDialog();
                     BtnCheckUpdates.Content = "Check Updates";
                     BtnCheckUpdates.IsEnabled = true;
                     return;
@@ -76,21 +78,37 @@ namespace SCUMQuestEditor
                 if (cmp < 0)
                 {
                     var latestReleaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
-                    var result = MessageBox.Show($"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}\n\nOpen release page?", "Update Available", MessageBoxButton.YesNo, MessageBoxImage.Information);
-                    if (result == MessageBoxResult.Yes)
+                    var dialog = new UpdateCheckResultDialog(
+                        "Update Available",
+                        $"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}",
+                        latestReleaseUrl,
+                        true);
+                    dialog.Owner = this;
+                    var result = dialog.ShowDialog() == true;
+                    if (result)
                     {
                         Process.Start(new ProcessStartInfo(latestReleaseUrl) { UseShellExecute = true });
                     }
                 }
                 else if (cmp == 0)
                 {
-                    MessageBox.Show($"You are running the latest version: v{BuildInfo.Version}", "Check Updates", MessageBoxButton.OK, MessageBoxImage.Information);
+                    var dialog = new UpdateCheckResultDialog(
+                        "Check Updates",
+                        $"You are running the latest version: v{BuildInfo.Version}");
+                    dialog.Owner = this;
+                    dialog.ShowDialog();
                 }
                 else
                 {
                     var releasesUrl = "https://github.com/ntoff/SCUMQuestEditor/releases";
-                    var result = MessageBox.Show($"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.\n\nContinue to GitHub releases?", "Check Updates", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                    if (result == MessageBoxResult.Yes)
+                    var dialog = new UpdateCheckResultDialog(
+                        "Check Updates",
+                        $"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.",
+                        releasesUrl,
+                        true);
+                    dialog.Owner = this;
+                    var result = dialog.ShowDialog() == true;
+                    if (result)
                     {
                         Process.Start(new ProcessStartInfo(releasesUrl) { UseShellExecute = true });
                     }
@@ -98,7 +116,11 @@ namespace SCUMQuestEditor
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to check for updates:\n{ex.Message}", "Check Updates", MessageBoxButton.OK, MessageBoxImage.Error);
+                var dialog = new UpdateCheckResultDialog(
+                    "Check Updates",
+                    $"Failed to check for updates:\n{ex.Message}");
+                dialog.Owner = this;
+                dialog.ShowDialog();
             }
             finally
             {
