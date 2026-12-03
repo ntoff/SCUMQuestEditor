@@ -327,8 +327,8 @@ namespace SCUMQuestEditor
         private void UpdateWindowTitle()
         {
             string questName = string.IsNullOrEmpty(_currentFilePath) ? "Unsaved Quest" : Path.GetFileName(_currentFilePath);
-            TxtWindowTitle.Text = $"SCUM Quest Editor — {questName}";
-            Title = $"SCUM Quest Editor — {questName}";
+            TxtWindowTitle.Text = $"SCUM Quest Editor v{BuildInfo.Version} — {questName}";
+            Title = $"SCUM Quest Editor v{BuildInfo.Version} — {questName}";
         }
 
         private void MenuItem_Save_Click(object sender, RoutedEventArgs e)

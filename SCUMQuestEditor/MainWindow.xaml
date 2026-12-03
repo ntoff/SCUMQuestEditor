@@ -46,7 +46,7 @@
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource MaterialDesignBody}"
                                FontSize="13" FontWeight="Medium"
-                               Text="SCUM Quest Editor — Unsaved Quest"/>
+                               Text="SCUM Quest Editor v2.0.7.3 — Unsaved Quest"/>
                 </Grid>
 
                 <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
