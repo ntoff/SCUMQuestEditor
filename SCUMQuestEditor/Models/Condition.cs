@@ -145,6 +145,11 @@ namespace SCUMQuestEditor.Models
 
         public void MarkPropertiesDirty() => _propertiesVersion++;
 
+        public void RefreshProperties()
+        {
+            _lastAccessedVersion = -1;
+        }
+
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public int MinAcceptedItemUses { get; set; }
 

@@ -22,8 +22,9 @@
                           SelectionMode="Multiple" BorderBrush="{DynamicResource MaterialDesignDivider}">
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="Accepted Items" DisplayMemberBinding="{Binding AcceptedItemsDisplay}" />
-                            <GridViewColumn Header="Required Num" DisplayMemberBinding="{Binding RequiredNum}" />
+                            <GridViewColumn Header="Accepted Items" DisplayMemberBinding="{Binding AcceptedItemsDisplay}" Width="180"/>
+                            <GridViewColumn Header="Required Num" DisplayMemberBinding="{Binding RequiredNum}" Width="160"/>
+                            <GridViewColumn Header="Properties" DisplayMemberBinding="{Binding Properties}" Width="500"/>
                         </GridView>
                     </ListView.View>
                 </ListView>

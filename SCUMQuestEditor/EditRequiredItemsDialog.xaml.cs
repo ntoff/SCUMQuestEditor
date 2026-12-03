@@ -211,6 +211,8 @@ namespace SCUMQuestEditor
 
                     int.TryParse(TxtRandomQty.Text, out int randomQty);
                     selectedReqItem.RandomAdditionalRequiredNum = randomQty;
+
+                    selectedReqItem.RefreshProperties();
                 }
             }
             else
