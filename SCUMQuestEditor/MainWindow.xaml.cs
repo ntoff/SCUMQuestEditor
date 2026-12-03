@@ -1607,24 +1607,36 @@ namespace SCUMQuestEditor
 
         private void BtnClearEliminationTargets_Click(object sender, RoutedEventArgs e)
         {
-            if (LvConditions.SelectedItem is EliminationCondition currentCondition)
-            {
-                currentCondition.TargetCharacters = new List<string>();
-                EdtEliminationTargets.ItemsSource = null;
-                EdtEliminationTargets.ItemsSource = currentCondition.TargetCharacters;
-                UpdateJsonPreview();
-            }
+            if (LvConditions.SelectedItem is not EliminationCondition currentCondition || currentCondition.TargetCharacters.Count == 0)
+                return;
+
+            var confirmDialog = new ClearListConfirmDialog { Owner = this };
+            confirmDialog.ShowDialog();
+
+            if (!confirmDialog.Confirm)
+                return;
+
+            currentCondition.TargetCharacters = new List<string>();
+            EdtEliminationTargets.ItemsSource = null;
+            EdtEliminationTargets.ItemsSource = currentCondition.TargetCharacters;
+            UpdateJsonPreview();
         }
 
         private void BtnClearEliminationWeapons_Click(object sender, RoutedEventArgs e)
         {
-            if (LvConditions.SelectedItem is EliminationCondition currentCondition)
-            {
-                currentCondition.AllowedWeapons = new List<string>();
-                EdtAllowedWeapons.ItemsSource = null;
-                EdtAllowedWeapons.ItemsSource = currentCondition.AllowedWeapons;
-                UpdateJsonPreview();
-            }
+            if (LvConditions.SelectedItem is not EliminationCondition currentCondition || currentCondition.AllowedWeapons.Count == 0)
+                return;
+
+            var confirmDialog = new ClearListConfirmDialog { Owner = this };
+            confirmDialog.ShowDialog();
+
+            if (!confirmDialog.Confirm)
+                return;
+
+            currentCondition.AllowedWeapons = new List<string>();
+            EdtAllowedWeapons.ItemsSource = null;
+            EdtAllowedWeapons.ItemsSource = currentCondition.AllowedWeapons;
+            UpdateJsonPreview();
         }
 
         private void EdtKillAmount_TextChanged(object sender, TextChangedEventArgs e)
