@@ -244,6 +244,35 @@ namespace SCUMQuestEditor
         }
 
 
+        private void MenuItem_Wizard_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var wizard = new QuestWizardDialog(this) { Owner = this };
+                if (wizard.ShowDialog() == true && wizard.ResultQuest != null)
+                {
+                    ApplyWizardResult(wizard.ResultQuest);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error running quest wizard: {ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void ApplyWizardResult(TradeDeal quest)
+        {
+            // Note: assign CurrentTradeDeal only after updating the controls (same order as
+            // LoadFileFromPath). UpdateControlsFromQuest changes text fields, which triggers
+            // UpdateJsonPreview; if CurrentTradeDeal pointed at the new quest already, that
+            // would overwrite its Conditions list with the still-empty editor state.
+            UpdateControlsFromQuest(quest);
+            CurrentTradeDeal = quest;
+            _currentFilePath = null;
+            UpdateJsonPreview();
+            UpdateWindowTitle();
+        }
+
         private void MenuItem_Open_Click(object sender, RoutedEventArgs e)
         {
             try

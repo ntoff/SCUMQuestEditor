@@ -89,6 +89,7 @@
             <Menu Background="Transparent">
                 <MenuItem Header="_File" Foreground="{DynamicResource MaterialDesignBody}">
                     <MenuItem Header="_New" Click="MenuItem_New_Click" />
+                    <MenuItem Header="Quest _Wizard..." Click="MenuItem_Wizard_Click" />
                     <MenuItem Header="_Open" Click="MenuItem_Open_Click" />
                     <Separator Style="{StaticResource DividerStyle}"/>
                     <MenuItem Header="_Save" Click="MenuItem_Save_Click" />
