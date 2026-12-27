@@ -38,12 +38,18 @@ Kill specified targets:
 - **Amount**: Number of characters to kill
 - **AllowedWeapons**: Optional list of weapons that must be used
 
+  Note: the game parser also accepts an **AllowedBaseTags** array (item tag assets such as
+  BluntMeleeWeapon/SharpMeleeWeapon that gate which kills count). It is intentionally NOT
+  exposed in this editor: the tag assets are internal game data with no user-facing names,
+  and the exact string format the JSON parser expects (bare name vs asset path) is unverified.
+  Quest authors who want weapon restrictions should list explicit items in AllowedWeapons.
+
 ## Fetch Conditions
 
 Collect specified items:
 
-- **DisablePurchaseOfRequiredItems**: Prevent players from buying required items
-- **PlayerKeepsItems**: If true, items aren't removed on completion
+- **DisablePurchaseOfRequiredItems**: Prevent players from buying required items (key REQUIRED by the game parser, even when false)
+- **PlayerKeepsItems**: If true, items aren't removed on completion (key REQUIRED by the game parser, even when false)
 - **RequiredItems**: Array of items to collect with specific requirements
 
 ## Interaction Conditions
