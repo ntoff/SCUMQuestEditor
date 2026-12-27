@@ -224,6 +224,13 @@ namespace SCUMQuestEditor
             if (TxtTimeLimit != null) TxtTimeLimit.Text = "24";
             ClearTimerWindowUi();
 
+            _suppressAdvancedFlags = true;
+            if (ChkDontShowInQuestBooks != null) ChkDontShowInQuestBooks.IsChecked = false;
+            if (ChkDontCountProgression != null) ChkDontCountProgression.IsChecked = false;
+            _suppressAdvancedFlags = false;
+            if (PnlAdvanced != null) PnlAdvanced.Visibility = Visibility.Collapsed;
+            if (BtnAdvancedToggle != null) BtnAdvancedToggle.Content = "\u25B6  Advanced";
+
             if (TxtNormalReward != null) TxtNormalReward.Text = "0";
             if (TxtGoldReward != null) TxtGoldReward.Text = "0";
             if (TxtFameReward != null) TxtFameReward.Text = "0";
@@ -958,6 +965,11 @@ namespace SCUMQuestEditor
 
             PopulateTimerWindowFromQuest(quest);
 
+            _suppressAdvancedFlags = true;
+            if (ChkDontShowInQuestBooks != null) ChkDontShowInQuestBooks.IsChecked = quest.ParticipatesInQuestPools == false;
+            if (ChkDontCountProgression != null) ChkDontCountProgression.IsChecked = quest.CountsTowardsNPCProgression == false;
+            _suppressAdvancedFlags = false;
+
             if (quest.RewardPool != null && quest.RewardPool.Count > 0)
             {
                 RewardPool reward = quest.RewardPool[0];
@@ -1297,6 +1309,9 @@ namespace SCUMQuestEditor
                     CurrentTradeDeal.StartDateTimeUtc = null;
                     CurrentTradeDeal.EndDateTimeUtc = null;
                 }
+
+                CurrentTradeDeal.ParticipatesInQuestPools = ChkDontShowInQuestBooks?.IsChecked == true ? false : (bool?)null;
+                CurrentTradeDeal.CountsTowardsNPCProgression = ChkDontCountProgression?.IsChecked == true ? false : (bool?)null;
 
                 RewardPool reward = GetOrCreateCurrentReward();
 
@@ -1972,6 +1987,30 @@ namespace SCUMQuestEditor
 
         private static DateTime? FromQuestUtcString(string? value)
             => QuestTimerConversion.FromQuestUtcString(value);
+
+        // ----- Advanced quest flags (ParticipatesInQuestPools / CountsTowardsNPCProgression) -----
+        // Both keys are written ONLY when the user checks the negative option (JSON value false).
+        // Unchecked = null = key omitted = game defaults.
+
+        private bool _suppressAdvancedFlags;
+
+        private void BtnAdvancedToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (PnlAdvanced == null || BtnAdvancedToggle == null) return;
+            bool show = PnlAdvanced.Visibility != Visibility.Visible;
+            PnlAdvanced.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            BtnAdvancedToggle.Content = show ? "\u25BC  Advanced" : "\u25B6  Advanced";
+        }
+
+        private void AdvancedFlags_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressAdvancedFlags) return;
+            if (CurrentTradeDeal == null) return;
+
+            CurrentTradeDeal.ParticipatesInQuestPools = ChkDontShowInQuestBooks?.IsChecked == true ? false : (bool?)null;
+            CurrentTradeDeal.CountsTowardsNPCProgression = ChkDontCountProgression?.IsChecked == true ? false : (bool?)null;
+            UpdateJsonPreview();
+        }
 
         private static int? ParseNullableHour(string text)
         {

@@ -47,3 +47,18 @@ Consequences for quest authors:
 - Rewards can be farmed by repeating the quest. Design rewards accordingly.
 - A fixed start/end window limits *availability* in time, but the window is shared by all players
   and the quest becomes available again if the window is extended — it is not a per-player one-time gate.
+
+## Advanced Quest Flags
+
+Two quest-level keys control pooling and progression. Both are verified present in the SCUM 1.3.6
+server/client binaries; behavior reported by community testing. The editor exposes them in
+collapsible "Advanced" sections on the Basic Info tab and in the Quest Wizard, worded negatively —
+each key is written ONLY when
+its checkbox is checked (JSON value `false`); unchecked means the key is omitted and the game
+default applies.
+
+- **ParticipatesInQuestPools**: Editor checkbox "Don't show in quest books". When false, the quest
+  stays out of the trader's random quest pool rotation. Default (key absent): the quest participates.
+- **CountsTowardsNPCProgression**: Editor checkbox "Don't count towards trader progression". When
+  false, completions do not increment the trader's completion counters (the cycle/lifetime stats
+  that gate tier unlocks). Default (key absent): completions count.

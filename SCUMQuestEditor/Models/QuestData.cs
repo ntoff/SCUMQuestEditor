@@ -62,6 +62,20 @@ namespace SCUMQuestEditor.Models
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? EndDateTimeUtc { get; set; }
 
+        /// <summary>
+        /// Game key (present in SCUM 1.3.6 server/client binaries). Written ONLY when explicitly
+        /// false (editor: "Don't show in quest books"). null/absent = game default (quest participates).
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? ParticipatesInQuestPools { get; set; }
+
+        /// <summary>
+        /// Game key (present in SCUM 1.3.6 server/client binaries). Written ONLY when explicitly
+        /// false (editor: "Don't count towards trader progression"). null/absent = game default (counts).
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public bool? CountsTowardsNPCProgression { get; set; }
+
         /// <summary>Hours until failure. Omitted from JSON when 0 (fixed-window mode omits it entirely, matching the verified game JSON).</summary>
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public double TimeLimitHours { get; set; }

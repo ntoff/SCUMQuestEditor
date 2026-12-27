@@ -928,12 +928,27 @@ namespace SCUMQuestEditor
                 StartDateTimeUtc = wizStart.HasValue ? QuestTimerConversion.ToQuestUtcString(wizStart.Value) : null,
                 EndDateTimeUtc = wizEnd.HasValue ? QuestTimerConversion.ToQuestUtcString(wizEnd.Value) : null,
                 TimeLimitHours = datetimeMode ? 0 : timeLimit,
+                ParticipatesInQuestPools = ChkWizDontShowInQuestBooks?.IsChecked == true ? (bool?)false : null,
+                CountsTowardsNPCProgression = ChkWizDontCountProgression?.IsChecked == true ? (bool?)false : null,
                 RewardPool = new List<RewardPool> { rewardPool },
                 Conditions = _conditions.ToList()
             };
 
             DialogResult = true;
             Close();
+        }
+
+        // ----- Advanced quest flags (ParticipatesInQuestPools / CountsTowardsNPCProgression) -----
+        // Both keys are written ONLY when the user checks the negative option (JSON value false).
+        // Unchecked = null = key omitted = game defaults. The model is built in WizBtnFinish_Click,
+        // so no change handlers are needed here.
+
+        private void WizBtnAdvancedToggle_Click(object sender, RoutedEventArgs e)
+        {
+            if (WizPnlAdvanced == null || WizBtnAdvancedToggle == null) return;
+            bool show = WizPnlAdvanced.Visibility != Visibility.Visible;
+            WizPnlAdvanced.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+            WizBtnAdvancedToggle.Content = show ? "\u25BC  Advanced" : "\u25B6  Advanced";
         }
 
         // ----- Quest timer: TimeLimitHours vs fixed UTC window -----

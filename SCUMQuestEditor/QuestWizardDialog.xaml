@@ -220,6 +220,26 @@
                                 </Grid>
                             </Grid>
                         </Border>
+
+                        <!-- Advanced (collapsible, collapsed by default) -->
+                        <Border Style="{StaticResource CardStyle}" Margin="0,12,0,0">
+                            <StackPanel>
+                                <Button x:Name="WizBtnAdvancedToggle" Content="&#9654;  Advanced" HorizontalAlignment="Left"
+                                        Click="WizBtnAdvancedToggle_Click" Style="{StaticResource SubtleButton}"/>
+                                <StackPanel x:Name="WizPnlAdvanced" Visibility="Collapsed" Margin="0,10,0,0">
+                                    <CheckBox x:Name="ChkWizDontShowInQuestBooks" Content="Don't show in quest books"
+                                              Margin="0,0,0,2"
+                                              ToolTip="Writes &quot;ParticipatesInQuestPools&quot;: false — the quest stays out of the trader's random quest pool rotation."/>
+                                    <TextBlock Text="Off (default): the quest participates in the trader's random quest pool."
+                                               FontSize="11" Opacity="0.7" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                                    <CheckBox x:Name="ChkWizDontCountProgression" Content="Don't count towards trader progression"
+                                              Margin="0,0,0,2"
+                                              ToolTip="Writes &quot;CountsTowardsNPCProgression&quot;: false — completing this quest does not increment the trader's completion counters used for tier unlocks."/>
+                                    <TextBlock Text="Off (default): completions count towards the trader's tier progression."
+                                               FontSize="11" Opacity="0.7" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 
