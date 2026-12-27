@@ -46,6 +46,24 @@ namespace SCUMQuestEditor.Models
         public int Tier { get; set; }
         public string Title { get; set; } = "";
         public string Description { get; set; } = "";
+
+        /// <summary>
+        /// When true, the quest uses an absolute StartDateTimeUtc/EndDateTimeUtc window
+        /// instead of TimeLimitHours. Omitted from JSON when false (the game default).
+        /// </summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public bool UseDateTimeInsteadOfTimeLimit { get; set; }
+
+        /// <summary>UTC window start, format "yyyy-MM-dd'T'HH:mm:ss". Omitted when null.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? StartDateTimeUtc { get; set; }
+
+        /// <summary>UTC window end, format "yyyy-MM-dd'T'HH:mm:ss". Omitted when null.</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? EndDateTimeUtc { get; set; }
+
+        /// <summary>Hours until failure. Omitted from JSON when 0 (fixed-window mode omits it entirely, matching the verified game JSON).</summary>
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
         public double TimeLimitHours { get; set; }
         public List<RewardPool> RewardPool { get; set; } = new List<RewardPool>();
         public List<Condition> Conditions { get; set; } = new List<Condition>();

@@ -222,6 +222,7 @@ namespace SCUMQuestEditor
             CbTier.SelectedIndex = 0;
             if (TxtDescription != null) TxtDescription.Text = "Quest description...";
             if (TxtTimeLimit != null) TxtTimeLimit.Text = "24";
+            ClearTimerWindowUi();
 
             if (TxtNormalReward != null) TxtNormalReward.Text = "0";
             if (TxtGoldReward != null) TxtGoldReward.Text = "0";
@@ -955,6 +956,8 @@ namespace SCUMQuestEditor
             TxtTimeLimit!.TextChanged += TxtInput_TextChanged;
             CbTier.SelectionChanged += CbTier_SelectionChanged;
 
+            PopulateTimerWindowFromQuest(quest);
+
             if (quest.RewardPool != null && quest.RewardPool.Count > 0)
             {
                 RewardPool reward = quest.RewardPool[0];
@@ -1280,7 +1283,20 @@ namespace SCUMQuestEditor
                 CurrentTradeDeal.Tier = tier;
                 CurrentTradeDeal.Title = title;
                 CurrentTradeDeal.Description = description;
-                CurrentTradeDeal.TimeLimitHours = timeLimit;
+
+                bool datetimeMode = CbTimerMode?.SelectedItem is ComboBoxItem timerItem && timerItem.Tag?.ToString() == "datetime";
+                CurrentTradeDeal.UseDateTimeInsteadOfTimeLimit = datetimeMode;
+                // In fixed-window mode the verified game JSON omits TimeLimitHours entirely.
+                CurrentTradeDeal.TimeLimitHours = datetimeMode ? 0 : timeLimit;
+                if (datetimeMode)
+                {
+                    ApplyTimerWindowFromPickers();
+                }
+                else
+                {
+                    CurrentTradeDeal.StartDateTimeUtc = null;
+                    CurrentTradeDeal.EndDateTimeUtc = null;
+                }
 
                 RewardPool reward = GetOrCreateCurrentReward();
 
@@ -1382,6 +1398,14 @@ namespace SCUMQuestEditor
                             warnings.Add($"'{caption}' (Interaction) has missing or empty Locations.");
                     }
                 }
+            }
+
+            if (CurrentTradeDeal.UseDateTimeInsteadOfTimeLimit)
+            {
+                if (string.IsNullOrEmpty(CurrentTradeDeal.StartDateTimeUtc) || string.IsNullOrEmpty(CurrentTradeDeal.EndDateTimeUtc))
+                    warnings.Add("Quest timer: fixed start/end mode needs both a start and an end date.");
+                else if (string.CompareOrdinal(CurrentTradeDeal.StartDateTimeUtc, CurrentTradeDeal.EndDateTimeUtc) >= 0)
+                    warnings.Add("Quest timer: start must be before end (timestamps are UTC).");
             }
 
             return warnings;
@@ -1785,6 +1809,169 @@ namespace SCUMQuestEditor
             condition.FishType = (sender as ComboBox)?.SelectedItem is ComboBoxItem item ? item.Tag?.ToString() ?? "" : "";
             UpdateJsonPreview();
         }
+
+        // ----- Quest timer: TimeLimitHours vs fixed UTC window -----
+
+        private bool _suppressTimerModeEvents;
+        private bool _suppressTimerFieldEvents;
+        private bool _timerTimeCombosInitialized;
+
+        private void EnsureTimerTimeCombos()
+        {
+            if (_timerTimeCombosInitialized) return;
+            if (CbStartHour == null || CbStartMinute == null || CbEndHour == null || CbEndMinute == null) return;
+
+            _timerTimeCombosInitialized = true;
+            for (int h = 0; h < 24; h++)
+            {
+                CbStartHour.Items.Add(h.ToString("00"));
+                CbEndHour.Items.Add(h.ToString("00"));
+            }
+            for (int m = 0; m < 60; m++)
+            {
+                CbStartMinute.Items.Add(m.ToString("00"));
+                CbEndMinute.Items.Add(m.ToString("00"));
+            }
+        }
+
+        private void CbTimerMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            EnsureTimerTimeCombos();
+            if (_suppressTimerModeEvents) return;
+
+            bool datetimeMode = CbTimerMode?.SelectedItem is ComboBoxItem item && item.Tag?.ToString() == "datetime";
+            if (PnlTimeLimitHours != null) PnlTimeLimitHours.Visibility = datetimeMode ? Visibility.Collapsed : Visibility.Visible;
+            if (PnlDateTimeWindow != null) PnlDateTimeWindow.Visibility = datetimeMode ? Visibility.Visible : Visibility.Collapsed;
+
+            if (CurrentTradeDeal != null)
+            {
+                CurrentTradeDeal.UseDateTimeInsteadOfTimeLimit = datetimeMode;
+                if (!datetimeMode)
+                {
+                    CurrentTradeDeal.StartDateTimeUtc = null;
+                    CurrentTradeDeal.EndDateTimeUtc = null;
+                }
+            }
+            UpdateTimerWindowHelperTexts();
+            UpdateJsonPreview();
+        }
+
+        private void TimerWindowField_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_suppressTimerFieldEvents) return;
+            ApplyTimerWindowFromPickers();
+            UpdateJsonPreview();
+        }
+
+        private void ApplyTimerWindowFromPickers()
+        {
+            EnsureTimerTimeCombos();
+            DateTime? startLocal = ReadLocalPickerTime(DpStartWindow?.SelectedDate, CbStartHour, CbStartMinute);
+            DateTime? endLocal = ReadLocalPickerTime(DpEndWindow?.SelectedDate, CbEndHour, CbEndMinute);
+
+            if (CurrentTradeDeal != null)
+            {
+                CurrentTradeDeal.StartDateTimeUtc = startLocal.HasValue ? ToQuestUtcString(startLocal.Value) : null;
+                CurrentTradeDeal.EndDateTimeUtc = endLocal.HasValue ? ToQuestUtcString(endLocal.Value) : null;
+            }
+            UpdateTimerWindowHelperTexts();
+        }
+
+        private void UpdateTimerWindowHelperTexts()
+        {
+            if (LblStartUtc == null || LblEndUtc == null) return;
+
+            DateTime? startLocal = ReadLocalPickerTime(DpStartWindow?.SelectedDate, CbStartHour, CbStartMinute);
+            DateTime? endLocal = ReadLocalPickerTime(DpEndWindow?.SelectedDate, CbEndHour, CbEndMinute);
+
+            LblStartUtc.Text = startLocal.HasValue ? $"\u2192 {ToQuestUtcString(startLocal.Value)} UTC" : "\u2192 incomplete";
+            LblEndUtc.Text = endLocal.HasValue ? $"\u2192 {ToQuestUtcString(endLocal.Value)} UTC" : "\u2192 incomplete";
+        }
+
+        private void SetTimerModeUi(bool datetimeMode)
+        {
+            if (CbTimerMode == null) return;
+
+            _suppressTimerModeEvents = true;
+            foreach (ComboBoxItem item in CbTimerMode.Items)
+            {
+                bool isTarget = (item.Tag?.ToString() == "datetime") == datetimeMode;
+                if (isTarget)
+                {
+                    CbTimerMode.SelectedItem = item;
+                    break;
+                }
+            }
+            _suppressTimerModeEvents = false;
+
+            if (PnlTimeLimitHours != null) PnlTimeLimitHours.Visibility = datetimeMode ? Visibility.Collapsed : Visibility.Visible;
+            if (PnlDateTimeWindow != null) PnlDateTimeWindow.Visibility = datetimeMode ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        private void PopulateTimerWindowFromQuest(TradeDeal quest)
+        {
+            EnsureTimerTimeCombos();
+            _suppressTimerModeEvents = true;
+            _suppressTimerFieldEvents = true;
+
+            SetTimerModeUi(quest.UseDateTimeInsteadOfTimeLimit);
+
+            if (quest.UseDateTimeInsteadOfTimeLimit)
+            {
+                SetTimerPicker(DpStartWindow, CbStartHour, CbStartMinute, FromQuestUtcString(quest.StartDateTimeUtc));
+                SetTimerPicker(DpEndWindow, CbEndHour, CbEndMinute, FromQuestUtcString(quest.EndDateTimeUtc));
+            }
+            else
+            {
+                SetTimerPicker(DpStartWindow, CbStartHour, CbStartMinute, null);
+                SetTimerPicker(DpEndWindow, CbEndHour, CbEndMinute, null);
+            }
+
+            _suppressTimerFieldEvents = false;
+            _suppressTimerModeEvents = false;
+            UpdateTimerWindowHelperTexts();
+        }
+
+        private void ClearTimerWindowUi()
+        {
+            _suppressTimerModeEvents = true;
+            _suppressTimerFieldEvents = true;
+
+            SetTimerModeUi(false);
+            SetTimerPicker(DpStartWindow, CbStartHour, CbStartMinute, null);
+            SetTimerPicker(DpEndWindow, CbEndHour, CbEndMinute, null);
+
+            _suppressTimerFieldEvents = false;
+            _suppressTimerModeEvents = false;
+            UpdateTimerWindowHelperTexts();
+        }
+
+        private static void SetTimerPicker(DatePicker? dp, ComboBox? hourCb, ComboBox? minuteCb, DateTime? local)
+        {
+            if (dp == null || hourCb == null || minuteCb == null) return;
+
+            if (local.HasValue)
+            {
+                dp.SelectedDate = local.Value.Date;
+                hourCb.SelectedItem = local.Value.ToString("00");
+                minuteCb.SelectedItem = local.Value.ToString("mm");
+            }
+            else
+            {
+                dp.SelectedDate = null;
+                hourCb.SelectedIndex = -1;
+                minuteCb.SelectedIndex = -1;
+            }
+        }
+
+        private static DateTime? ReadLocalPickerTime(DateTime? date, ComboBox? hourCb, ComboBox? minuteCb)
+            => QuestTimerConversion.ReadLocalPickerTime(date, hourCb, minuteCb);
+
+        private static string ToQuestUtcString(DateTime local)
+            => QuestTimerConversion.ToQuestUtcString(local);
+
+        private static DateTime? FromQuestUtcString(string? value)
+            => QuestTimerConversion.FromQuestUtcString(value);
 
         private static int? ParseNullableHour(string text)
         {

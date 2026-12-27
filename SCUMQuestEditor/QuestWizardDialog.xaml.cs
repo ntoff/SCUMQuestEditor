@@ -904,6 +904,12 @@ namespace SCUMQuestEditor
             double timeLimit = 24;
             if (!double.TryParse(WizTxtTimeLimit.Text, out timeLimit)) timeLimit = 24;
 
+            bool datetimeMode = WizCbTimerMode?.SelectedItem is ComboBoxItem timerItem && timerItem.Tag?.ToString() == "datetime";
+            QuestTimerConversion.EnsureTimeCombos(WizCbStartHour, WizCbStartMinute);
+            QuestTimerConversion.EnsureTimeCombos(WizCbEndHour, WizCbEndMinute);
+            DateTime? wizStart = QuestTimerConversion.ReadLocalPickerTime(WizDpStart?.SelectedDate, WizCbStartHour, WizCbStartMinute);
+            DateTime? wizEnd = QuestTimerConversion.ReadLocalPickerTime(WizDpEnd?.SelectedDate, WizCbEndHour, WizCbEndMinute);
+
             var rewardPool = new RewardPool();
             if (int.TryParse(WizTxtNormalReward.Text, out int currencyNormal)) rewardPool.CurrencyNormal = currencyNormal;
             if (int.TryParse(WizTxtGoldReward.Text, out int currencyGold)) rewardPool.CurrencyGold = currencyGold;
@@ -918,13 +924,45 @@ namespace SCUMQuestEditor
                 Tier = tier,
                 Title = WizTxtTitle.Text,
                 Description = WizTxtDescription.Text,
-                TimeLimitHours = timeLimit,
+                UseDateTimeInsteadOfTimeLimit = datetimeMode,
+                StartDateTimeUtc = wizStart.HasValue ? QuestTimerConversion.ToQuestUtcString(wizStart.Value) : null,
+                EndDateTimeUtc = wizEnd.HasValue ? QuestTimerConversion.ToQuestUtcString(wizEnd.Value) : null,
+                TimeLimitHours = datetimeMode ? 0 : timeLimit,
                 RewardPool = new List<RewardPool> { rewardPool },
                 Conditions = _conditions.ToList()
             };
 
             DialogResult = true;
             Close();
+        }
+
+        // ----- Quest timer: TimeLimitHours vs fixed UTC window -----
+
+        private void WizCbTimerMode_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            QuestTimerConversion.EnsureTimeCombos(WizCbStartHour, WizCbStartMinute);
+            QuestTimerConversion.EnsureTimeCombos(WizCbEndHour, WizCbEndMinute);
+
+            bool datetimeMode = WizCbTimerMode?.SelectedItem is ComboBoxItem item && item.Tag?.ToString() == "datetime";
+            if (WizPnlTimeLimitHours != null) WizPnlTimeLimitHours.Visibility = datetimeMode ? Visibility.Collapsed : Visibility.Visible;
+            if (WizPnlDateTimeWindow != null) WizPnlDateTimeWindow.Visibility = datetimeMode ? Visibility.Visible : Visibility.Collapsed;
+            UpdateWizTimerHelperTexts();
+        }
+
+        private void WizTimerWindowField_Changed(object sender, RoutedEventArgs e)
+        {
+            UpdateWizTimerHelperTexts();
+        }
+
+        private void UpdateWizTimerHelperTexts()
+        {
+            if (WizLblStartUtc == null || WizLblEndUtc == null) return;
+
+            DateTime? start = QuestTimerConversion.ReadLocalPickerTime(WizDpStart?.SelectedDate, WizCbStartHour, WizCbStartMinute);
+            DateTime? end = QuestTimerConversion.ReadLocalPickerTime(WizDpEnd?.SelectedDate, WizCbEndHour, WizCbEndMinute);
+
+            WizLblStartUtc.Text = start.HasValue ? $"\u2192 {QuestTimerConversion.ToQuestUtcString(start.Value)} UTC" : "\u2192 incomplete";
+            WizLblEndUtc.Text = end.HasValue ? $"\u2192 {QuestTimerConversion.ToQuestUtcString(end.Value)} UTC" : "\u2192 incomplete";
         }
 
         private List<string> ValidateQuest()
@@ -935,6 +973,20 @@ namespace SCUMQuestEditor
 
             if (_conditions.Count == 0)
                 errors.Add("No conditions have been added. Add at least one condition on the Conditions page.");
+
+            bool wizDatetimeMode = WizCbTimerMode?.SelectedItem is ComboBoxItem wizTimerItem && wizTimerItem.Tag?.ToString() == "datetime";
+            if (wizDatetimeMode)
+            {
+                QuestTimerConversion.EnsureTimeCombos(WizCbStartHour, WizCbStartMinute);
+                QuestTimerConversion.EnsureTimeCombos(WizCbEndHour, WizCbEndMinute);
+                DateTime? wizStart = QuestTimerConversion.ReadLocalPickerTime(WizDpStart?.SelectedDate, WizCbStartHour, WizCbStartMinute);
+                DateTime? wizEnd = QuestTimerConversion.ReadLocalPickerTime(WizDpEnd?.SelectedDate, WizCbEndHour, WizCbEndMinute);
+
+                if (wizStart == null || wizEnd == null)
+                    errors.Add("Quest timer: fixed start/end mode needs both a start and an end date on the Basic Info page.");
+                else if (wizStart.Value >= wizEnd.Value)
+                    errors.Add("Quest timer: start must be before end.");
+            }
 
             for (int i = 0; i < _conditions.Count; i++)
             {
