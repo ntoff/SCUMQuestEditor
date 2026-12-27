@@ -24,6 +24,7 @@ namespace SCUMQuestEditor.Converters
 
             System.Type targetType = conditionType switch
             {
+                "CatchFish" => typeof(CatchFishCondition),
                 "Elimination" => typeof(EliminationCondition),
                 "Fetch" => typeof(FetchCondition),
                 "Interaction" => typeof(InteractionCondition),
@@ -48,7 +49,38 @@ namespace SCUMQuestEditor.Converters
             writer.WriteBoolean("CanBeAutoCompleted", value.CanBeAutoCompleted);
             writer.WriteString("Type", value.Type);
 
-            if (value is EliminationCondition elimination)
+            if (value is CatchFishCondition catchFish)
+            {
+                if (!string.IsNullOrEmpty(catchFish.FishType))
+                {
+                    writer.WriteString("FishType", catchFish.FishType);
+                }
+
+                WriteStringArray(writer, "FishClass", catchFish.FishClass);
+                WriteStringArray(writer, "FishingRod", catchFish.FishingRod);
+                WriteStringArray(writer, "FishingBait", catchFish.FishingBait);
+
+                if (catchFish.HourOfTheDayStart.HasValue)
+                {
+                    writer.WriteNumber("HourOfTheDayStart", catchFish.HourOfTheDayStart.Value);
+                }
+
+                if (catchFish.HourOfTheDayEnd.HasValue)
+                {
+                    writer.WriteNumber("HourOfTheDayEnd", catchFish.HourOfTheDayEnd.Value);
+                }
+
+                if (catchFish.MinWeight.HasValue)
+                {
+                    writer.WriteNumber("MinWeight", catchFish.MinWeight.Value);
+                }
+
+                if (catchFish.CircularAreaName != null && catchFish.CircularAreaName.Count > 0)
+                {
+                    WriteStringArray(writer, "CircularAreaName", catchFish.CircularAreaName);
+                }
+            }
+            else if (value is EliminationCondition elimination)
             {
                 writer.WriteNumber("Amount", elimination.Amount);
 
@@ -141,6 +173,20 @@ namespace SCUMQuestEditor.Converters
             }
 
             writer.WriteEndObject();
+        }
+
+        /// <summary>
+        /// Always writes the array, even when empty: the game parser rejects CatchFish
+        /// conditions whose FishClass/FishingRod/FishingBait keys are missing.
+        /// </summary>
+        private static void WriteStringArray(Utf8JsonWriter writer, string propertyName, System.Collections.Generic.IReadOnlyList<string>? values)
+        {
+            writer.WriteStartArray(propertyName);
+            if (values != null)
+            {
+                foreach (var item in values) writer.WriteStringValue(item);
+            }
+            writer.WriteEndArray();
         }
     }
 }

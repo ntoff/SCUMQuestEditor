@@ -457,6 +457,8 @@
 
                         <!-- Middle Section: Buttons -->
                         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="Add Catch Fish" Margin="0,0,6,0" Click="BtnAddCatchFish_Click"
+                                Style="{StaticResource PrimaryButton}"/>
                             <Button Content="Add Elimination" Margin="0,0,6,0" Click="BtnAddElimination_Click"
                                 Style="{StaticResource PrimaryButton}"/>
                             <Button Content="Add Fetch" Margin="0,0,6,0" Click="BtnAddFetchCondition_Click"
@@ -497,6 +499,109 @@
                                                 <CheckBox x:Name="EdtAutoComplete" Grid.Row="2" Grid.Column="1" Margin="0,5,0,0"
                                                       IsChecked="True"
                                                       LostFocus="ConditionField_LostFocus"/>
+                                            </Grid>
+                                        </Border>
+                                    </ScrollViewer>
+                                </TabItem>
+
+                                <!-- Catch Fish Properties Tab -->
+                                <TabItem Header="Catch Fish" x:Name="TabCatchFishProperties" Style="{StaticResource CompactTabItem}">
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                        <Border Style="{StaticResource CardStyle}" Margin="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid.RowDefinitions>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
+                                                </Grid.RowDefinitions>
+
+                                                <Label Grid.Row="0" Grid.Column="0" Content="Fish Type:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <ComboBox x:Name="EdtFishType" Grid.Row="0" Grid.Column="1" Margin="0,0,0,8"
+                                                    ToolTip="&quot;Freshwater&quot; or &quot;Saltwater&quot;. &quot;Any&quot; writes no FishType key."
+                                                    SelectionChanged="EdtFishType_SelectionChanged"
+                                                    Style="{StaticResource CompactComboBox}">
+                                                    <ComboBoxItem Content="Any" Tag="" />
+                                                    <ComboBoxItem Content="Freshwater" Tag="Freshwater" />
+                                                    <ComboBoxItem Content="Saltwater" Tag="Saltwater" />
+                                                </ComboBox>
+
+                                                <Label Grid.Row="1" Grid.Column="0" Content="Hours (start - end):" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Margin="0,0,0,8">
+                                                    <TextBox x:Name="EdtFishHourStart" Width="70" Height="30" Margin="0,0,8,0"
+                                                        ToolTip="In-game hour (0-24) when catching may begin. Leave empty for no limit."
+                                                        PreviewTextInput="NumericPreviewTextInput" DataObject.Pasting="NumericPasting"
+                                                        TextChanged="EdtFishHourStart_TextChanged"
+                                                        LostFocus="ConditionField_LostFocus" KeyDown="ConditionField_KeyDown"
+                                                        Style="{StaticResource CompactTextBox}"/>
+                                                    <TextBlock Text="to" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                        Foreground="{DynamicResource MaterialDesignBody}"/>
+                                                    <TextBox x:Name="EdtFishHourEnd" Width="70" Height="30" Margin="0,0,8,0"
+                                                        ToolTip="In-game hour (0-24) when catching must end. Leave empty for no limit."
+                                                        PreviewTextInput="NumericPreviewTextInput" DataObject.Pasting="NumericPasting"
+                                                        TextChanged="EdtFishHourEnd_TextChanged"
+                                                        LostFocus="ConditionField_LostFocus" KeyDown="ConditionField_KeyDown"
+                                                        Style="{StaticResource CompactTextBox}"/>
+                                                </StackPanel>
+
+                                                <Label Grid.Row="2" Grid.Column="0" Content="Min Weight:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <TextBox x:Name="EdtFishMinWeight" Grid.Row="2" Grid.Column="1" Margin="0,0,0,8"
+                                                    ToolTip="Minimum weight of the catch. Leave empty for no limit."
+                                                    PreviewTextInput="FloatPreviewTextInput" DataObject.Pasting="FloatPasting"
+                                                    TextChanged="EdtFishMinWeight_TextChanged"
+                                                    LostFocus="ConditionField_LostFocus" KeyDown="ConditionField_KeyDown"
+                                                    Style="{StaticResource CompactTextBox}"/>
+
+                                                <Label Grid.Row="3" Grid.Column="0" Content="Fish Class:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,4,8">
+                                                    <Button Content="Edit Fish Classes" Click="BtnEditCatchFishClass_Click"
+                                                        Style="{StaticResource PrimaryButton}"/>
+                                                    <TextBlock x:Name="LblFishClassCount" Text="0 selected" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                        Opacity="0.7" FontSize="12"
+                                                        Foreground="{DynamicResource MaterialDesignBody}"/>
+                                                </StackPanel>
+                                                <ListBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" x:Name="LbFishClass" Height="64" Margin="0,0,0,8"
+                                                    Style="{StaticResource MaterialDesignListBox}"/>
+
+                                                <Label Grid.Row="5" Grid.Column="0" Content="Fishing Rod:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,0,4,8">
+                                                    <Button Content="Edit Rods" Click="BtnEditCatchFishRod_Click"
+                                                        Style="{StaticResource PrimaryButton}"/>
+                                                    <TextBlock x:Name="LblFishRodCount" Text="0 selected" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                        Opacity="0.7" FontSize="12"
+                                                        Foreground="{DynamicResource MaterialDesignBody}"/>
+                                                </StackPanel>
+                                                <ListBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" x:Name="LbFishRods" Height="64" Margin="0,0,0,8"
+                                                    Style="{StaticResource MaterialDesignListBox}"/>
+
+                                                <Label Grid.Row="7" Grid.Column="0" Content="Fishing Bait:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" Margin="0,0,4,8">
+                                                    <Button Content="Edit Baits" Click="BtnEditCatchFishBait_Click"
+                                                        Style="{StaticResource PrimaryButton}"/>
+                                                    <TextBlock x:Name="LblFishBaitCount" Text="0 selected" VerticalAlignment="Center" Margin="8,0,0,0"
+                                                        Opacity="0.7" FontSize="12"
+                                                        Foreground="{DynamicResource MaterialDesignBody}"/>
+                                                </StackPanel>
+                                                <ListBox Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" x:Name="LbFishBaits" Height="64" Margin="0,0,0,8"
+                                                    Style="{StaticResource MaterialDesignListBox}"/>
+
+                                                <TextBlock Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="3"
+                                                    Text="Fish names must match #SpawnItem names (e.g. Fish_Carp). FishClass, FishingRod and FishingBait are always written; empty arrays are accepted (no filter)."
+                                                    Foreground="{DynamicResource MaterialDesignBody}" Margin="0,5,0,0" TextDecorations="Underline"
+                                                    VerticalAlignment="Bottom" FontSize="11"/>
                                             </Grid>
                                         </Border>
                                     </ScrollViewer>

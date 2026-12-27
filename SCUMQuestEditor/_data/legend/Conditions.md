@@ -4,11 +4,31 @@ Each quest can have between **1 and 5 conditions**. All conditions must be compl
 
 ## Common Properties
 
-- **Type**: "Elimination", "Fetch", or "Interaction"
+- **Type**: "CatchFish", "Elimination", "Fetch", or "Interaction"
 - **CanBeAutoCompleted**: If false, player must return to trader
 - **TrackingCaption**: Text displayed in quest tracking
+- **GamepadOverrideTrackingCaption**: Optional alternate caption for gamepad UI
 - **SequenceIndex**: Order of completion (0 = first)
+- **RemoveMapLocationsAsSoonAsCompleted**: If true, map markers from LocationsShownOnMap are removed as soon as this condition completes
 - **LocationsShownOnMap**: Areas shown on map for this condition
+
+## CatchFish Conditions
+
+Require the player to catch fish:
+
+- **FishClass**: Array of fish item names (e.g. "Fish_Carp")
+- **FishingRod**: Array of rod item names (e.g. "ImprovisedFishingRod")
+- **FishingBait**: Array of bait item names (e.g. "FishingBait_Sardine")
+
+  The game parser requires these three keys to be present as arrays; empty arrays are accepted
+  (verified on a live server) and presumably act as "no filter". The editor always writes all
+  three keys, empty or not. In-game completion semantics for empty lists are untested.
+- **FishType**: Optional, "Freshwater" or "Saltwater"
+- **HourOfTheDayStart** / **HourOfTheDayEnd**: Optional in-game hours (0-24) limiting when catching counts
+- **MinWeight**: Optional minimum weight of the catch
+- **CircularAreaName**: Optional restriction to named circular map areas (not exposed in the editor UI; preserved when loading and saving quest files that contain it)
+
+Fish, rod and bait names must match #SpawnItem names. Only the Harbourmaster trader offers these quests in the default quest set.
 
 ## Elimination Conditions
 

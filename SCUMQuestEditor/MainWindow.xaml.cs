@@ -891,22 +891,24 @@ namespace SCUMQuestEditor
             if (CurrentTradeDeal?.Conditions == null || CurrentTradeDeal.Conditions.Count == 0)
                 return "Mixed";
 
+            bool hasCatchFish = false;
             bool hasElimination = false;
             bool hasFetch = false;
             bool hasInteraction = false;
 
             foreach (var condition in CurrentTradeDeal.Conditions)
             {
-                if (condition is EliminationCondition) hasElimination = true;
+                if (condition is CatchFishCondition) hasCatchFish = true;
+                else if (condition is EliminationCondition) hasElimination = true;
                 else if (condition is FetchCondition) hasFetch = true;
                 else if (condition is InteractionCondition) hasInteraction = true;
             }
 
-            int typeCount = (hasElimination ? 1 : 0) + (hasFetch ? 1 : 0) + (hasInteraction ? 1 : 0);
+            int typeCount = (hasCatchFish ? 1 : 0) + (hasElimination ? 1 : 0) + (hasFetch ? 1 : 0) + (hasInteraction ? 1 : 0);
 
             return typeCount switch
             {
-                1 => hasElimination ? "Eliminate" : hasFetch ? "Fetch" : "Interact",
+                1 => hasCatchFish ? "Catch" : hasElimination ? "Eliminate" : hasFetch ? "Fetch" : "Interact",
                 _ => "Mixed"
             };
         }
@@ -1597,6 +1599,15 @@ namespace SCUMQuestEditor
                     }
                 }
 
+                if (type == "catchfish")
+                {
+                    if (selectedCondition is CatchFishCondition catchFishCondition)
+                    {
+                        BindCatchFishFields(catchFishCondition);
+                        RefreshCatchFishLists(catchFishCondition);
+                    }
+                }
+
                 if (type == "elimination")
                 {
                     if (selectedCondition is EliminationCondition eliminationCondition)
@@ -1626,6 +1637,7 @@ namespace SCUMQuestEditor
             TabFetchProperties.IsEnabled = hasSelection;
             TabInteractionProperties.IsEnabled = hasSelection;
             TabEliminationProperties.IsEnabled = hasSelection;
+            TabCatchFishProperties.IsEnabled = hasSelection;
             TabMapLocationsItem.IsEnabled = hasSelection;
 
             if (hasSelection && LvConditions.SelectedItem is ModelsCondition selectedCondition)
@@ -1634,6 +1646,7 @@ namespace SCUMQuestEditor
                 TabFetchProperties.IsEnabled = type == "fetch";
                 TabInteractionProperties.IsEnabled = type == "interaction";
                 TabEliminationProperties.IsEnabled = type == "elimination";
+                TabCatchFishProperties.IsEnabled = type == "catchfish";
             }
         }
 
@@ -1676,6 +1689,112 @@ namespace SCUMQuestEditor
                 EdtAllowedWeapons.ItemsSource = eliminationCondition.AllowedWeapons ?? new List<string>();
                 EdtKillAmount.Text = eliminationCondition.Amount.ToString();
             }
+
+            TabCatchFishProperties.IsEnabled = type == "catchfish";
+            if (TabCatchFishProperties.IsEnabled && condition is CatchFishCondition catchFishCondition)
+            {
+                BindCatchFishFields(catchFishCondition);
+                RefreshCatchFishLists(catchFishCondition);
+            }
+        }
+
+        private bool _suppressCatchFishFieldEvents;
+
+        private void BindCatchFishFields(CatchFishCondition condition)
+        {
+            SetFishTypeCombo(EdtFishType, condition.FishType);
+
+            // Nullable numeric fields are updated via TextChanged handlers instead of bindings:
+            // WPF cannot convert an empty string to int?/double? and would raise a binding error.
+            _suppressCatchFishFieldEvents = true;
+            EdtFishHourStart.Text = condition.HourOfTheDayStart?.ToString() ?? "";
+            EdtFishHourEnd.Text = condition.HourOfTheDayEnd?.ToString() ?? "";
+            EdtFishMinWeight.Text = condition.MinWeight?.ToString() ?? "";
+            _suppressCatchFishFieldEvents = false;
+        }
+
+        private void EdtFishHourStart_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_suppressCatchFishFieldEvents) return;
+            if (LvConditions.SelectedItem is not CatchFishCondition condition) return;
+            condition.HourOfTheDayStart = ParseNullableHour(EdtFishHourStart.Text);
+            UpdateJsonPreview();
+        }
+
+        private void EdtFishHourEnd_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_suppressCatchFishFieldEvents) return;
+            if (LvConditions.SelectedItem is not CatchFishCondition condition) return;
+            condition.HourOfTheDayEnd = ParseNullableHour(EdtFishHourEnd.Text);
+            UpdateJsonPreview();
+        }
+
+        private void EdtFishMinWeight_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_suppressCatchFishFieldEvents) return;
+            if (LvConditions.SelectedItem is not CatchFishCondition condition) return;
+
+            if (double.TryParse(EdtFishMinWeight.Text, out double value) && value >= 0)
+                condition.MinWeight = value;
+            else
+                condition.MinWeight = null;
+            UpdateJsonPreview();
+        }
+
+        private bool _suppressFishTypeSelection;
+
+        /// <summary>
+        /// Selects the combo item whose Tag matches the given FishType value. Unknown values
+        /// (hand-written quest files) get a temporary item so they survive round-trips.
+        /// </summary>
+        private void SetFishTypeCombo(ComboBox combo, string value)
+        {
+            _suppressFishTypeSelection = true;
+            foreach (ComboBoxItem item in combo.Items)
+            {
+                if (string.Equals(item.Tag?.ToString() ?? "", value, StringComparison.Ordinal))
+                {
+                    combo.SelectedItem = item;
+                    _suppressFishTypeSelection = false;
+                    return;
+                }
+            }
+
+            var extra = new ComboBoxItem { Content = string.IsNullOrEmpty(value) ? "Any" : value, Tag = value };
+            combo.Items.Add(extra);
+            combo.SelectedItem = extra;
+            _suppressFishTypeSelection = false;
+        }
+
+        private void EdtFishType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressFishTypeSelection) return;
+            if (LvConditions.SelectedItem is not CatchFishCondition condition) return;
+
+            condition.FishType = (sender as ComboBox)?.SelectedItem is ComboBoxItem item ? item.Tag?.ToString() ?? "" : "";
+            UpdateJsonPreview();
+        }
+
+        private static int? ParseNullableHour(string text)
+        {
+            if (!int.TryParse(text, out int value)) return null;
+            if (value < 0) value = 0;
+            else if (value > 24) value = 24;
+            return value;
+        }
+
+        private void RefreshCatchFishLists(CatchFishCondition condition)
+        {
+            LbFishClass.ItemsSource = null;
+            LbFishClass.ItemsSource = condition.FishClass ?? new List<string>();
+            LbFishRods.ItemsSource = null;
+            LbFishRods.ItemsSource = condition.FishingRod ?? new List<string>();
+            LbFishBaits.ItemsSource = null;
+            LbFishBaits.ItemsSource = condition.FishingBait ?? new List<string>();
+
+            LblFishClassCount.Text = $"{(condition.FishClass?.Count ?? 0)} selected";
+            LblFishRodCount.Text = $"{(condition.FishingRod?.Count ?? 0)} selected";
+            LblFishBaitCount.Text = $"{(condition.FishingBait?.Count ?? 0)} selected";
         }
 
         private void ClearConditionEditor()
@@ -1698,6 +1817,19 @@ namespace SCUMQuestEditor
             EdtEliminationTargets.ItemsSource = null;
             EdtAllowedWeapons.ItemsSource = null;
             LvCurrentRequiredItems.ItemsSource = null;
+
+            SetFishTypeCombo(EdtFishType, "");
+            _suppressCatchFishFieldEvents = true;
+            EdtFishHourStart.Text = "";
+            EdtFishHourEnd.Text = "";
+            EdtFishMinWeight.Text = "";
+            _suppressCatchFishFieldEvents = false;
+            LbFishClass.ItemsSource = null;
+            LbFishRods.ItemsSource = null;
+            LbFishBaits.ItemsSource = null;
+            LblFishClassCount.Text = "0 selected";
+            LblFishRodCount.Text = "0 selected";
+            LblFishBaitCount.Text = "0 selected";
         }
 
         public void AddCondition(ModelsCondition newCondition)
@@ -1708,6 +1840,61 @@ namespace SCUMQuestEditor
             LvConditions.SelectedItem = newCondition;
             LvConditions.ScrollIntoView(newCondition);
             UpdateJsonPreview();
+        }
+
+        private void BtnAddCatchFish_Click(object sender, RoutedEventArgs e)
+        {
+            var condition = new CatchFishCondition
+            {
+                TrackingCaption = "Catch Fish",
+                SequenceIndex = 0,
+                CanBeAutoCompleted = true,
+                FishClass = new List<string>(),
+                FishingRod = new List<string>(),
+                FishingBait = new List<string>(),
+                CircularAreaName = new List<string>(),
+                LocationsShownOnMap = new List<MapLocation>()
+            };
+            AddCondition(condition);
+        }
+
+        private void BtnEditCatchFishClass_Click(object sender, RoutedEventArgs e)
+        {
+            if (LvConditions.SelectedItem is not CatchFishCondition currentCondition) return;
+
+            var dialog = new EditStringListDialog("Edit Fish Classes", currentCondition.FishClass, CatchFishSuggestions.Fish) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                currentCondition.FishClass = dialog.SelectedItems;
+                RefreshCatchFishLists(currentCondition);
+                UpdateJsonPreview();
+            }
+        }
+
+        private void BtnEditCatchFishRod_Click(object sender, RoutedEventArgs e)
+        {
+            if (LvConditions.SelectedItem is not CatchFishCondition currentCondition) return;
+
+            var dialog = new EditStringListDialog("Edit Fishing Rods", currentCondition.FishingRod, CatchFishSuggestions.Rods) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                currentCondition.FishingRod = dialog.SelectedItems;
+                RefreshCatchFishLists(currentCondition);
+                UpdateJsonPreview();
+            }
+        }
+
+        private void BtnEditCatchFishBait_Click(object sender, RoutedEventArgs e)
+        {
+            if (LvConditions.SelectedItem is not CatchFishCondition currentCondition) return;
+
+            var dialog = new EditStringListDialog("Edit Fishing Baits", currentCondition.FishingBait, CatchFishSuggestions.Bait) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                currentCondition.FishingBait = dialog.SelectedItems;
+                RefreshCatchFishLists(currentCondition);
+                UpdateJsonPreview();
+            }
         }
 
         private void BtnAddElimination_Click(object sender, RoutedEventArgs e)

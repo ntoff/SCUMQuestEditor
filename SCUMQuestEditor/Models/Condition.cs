@@ -68,6 +68,48 @@ namespace SCUMQuestEditor.Models
         public List<MapLocation> LocationsShownOnMap { get; set; } = new List<MapLocation>();
     }
 
+    public class CatchFishCondition : Condition
+    {
+        public CatchFishCondition()
+        {
+            Type = "CatchFish";
+        }
+
+        /// <summary>"Freshwater" or "Saltwater" (EFishType enum names). Optional.</summary>
+        [JsonPropertyName("FishType")]
+        public string FishType { get; set; } = "";
+
+        /// <summary>Array of fish item names (e.g. "Fish_Carp"). Key must be present; empty array accepted.</summary>
+        [JsonPropertyName("FishClass")]
+        public List<string> FishClass { get; set; } = new List<string>();
+
+        /// <summary>Array of rod item names (e.g. "ImprovisedFishingRod"). Key must be present; empty array accepted.</summary>
+        [JsonPropertyName("FishingRod")]
+        public List<string> FishingRod { get; set; } = new List<string>();
+
+        /// <summary>Array of bait item names (e.g. "FishingBait_Sardine"). Key must be present; empty array accepted.</summary>
+        [JsonPropertyName("FishingBait")]
+        public List<string> FishingBait { get; set; } = new List<string>();
+
+        /// <summary>Optional: in-game hour (0-24) when catching may begin.</summary>
+        [JsonPropertyName("HourOfTheDayStart")]
+        public int? HourOfTheDayStart { get; set; } = null;
+
+        /// <summary>Optional: in-game hour (0-24) when catching must end.</summary>
+        [JsonPropertyName("HourOfTheDayEnd")]
+        public int? HourOfTheDayEnd { get; set; } = null;
+
+        /// <summary>Optional: minimum weight of the catch.</summary>
+        [JsonPropertyName("MinWeight")]
+        public double? MinWeight { get; set; } = null;
+
+        /// <summary>Optional: restricts catches to named circular map areas. Shape (string vs array)
+        /// is unverified against the game parser, so reading accepts both and writing emits an array.</summary>
+        [JsonPropertyName("CircularAreaName")]
+        [JsonConverter(typeof(SCUMQuestEditor.Converters.StringOrStringArrayConverter))]
+        public List<string> CircularAreaName { get; set; } = new List<string>();
+    }
+
     public class EliminationCondition : Condition
     {
         public EliminationCondition()

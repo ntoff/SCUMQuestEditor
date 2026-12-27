@@ -190,6 +190,8 @@
 
                     <StackPanel Grid.Row="2" Margin="0,8,0,8">
                         <StackPanel Orientation="Horizontal">
+                            <Button Content="Add Catch Fish" Click="BtnWizAddCatchFish_Click"
+                                    Style="{StaticResource PrimaryButton}"/>
                             <Button Content="Add Elimination" Click="BtnWizAddElimination_Click"
                                     Style="{StaticResource PrimaryButton}"/>
                             <Button Content="Add Fetch" Click="BtnWizAddFetch_Click"
@@ -248,6 +250,108 @@
                                         <CheckBox x:Name="WizEdAutoComplete" Grid.Row="2" Grid.Column="1"
                                                   Margin="0,5,0,0"
                                                   Checked="WizEdAutoComplete_Changed" Unchecked="WizEdAutoComplete_Changed"/>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Catch Fish properties -->
+                                <Border x:Name="WizPnlCatchFish" Style="{StaticResource CardStyle}" Margin="0,0,0,8"
+                                        Visibility="Collapsed">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <Label Grid.Row="0" Grid.Column="0" Content="Fish Type:"
+                                               HorizontalAlignment="Right" Margin="0,0,12,6"
+                                               Style="{StaticResource CompactLabel}"/>
+                                        <ComboBox x:Name="WizEdFishType" Grid.Row="0" Grid.Column="1"
+                                                 Margin="0,0,0,8"
+                                                 ToolTip="&quot;Freshwater&quot; or &quot;Saltwater&quot;. &quot;Any&quot; writes no FishType key."
+                                                 SelectionChanged="WizEdFishType_SelectionChanged"
+                                                 Style="{StaticResource CompactComboBox}">
+                                            <ComboBoxItem Content="Any" Tag="" />
+                                            <ComboBoxItem Content="Freshwater" Tag="Freshwater" />
+                                            <ComboBoxItem Content="Saltwater" Tag="Saltwater" />
+                                        </ComboBox>
+
+                                        <Label Grid.Row="1" Grid.Column="0" Content="Hours (start - end):"
+                                               HorizontalAlignment="Right" Margin="0,0,12,6"
+                                               Style="{StaticResource CompactLabel}"/>
+                                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBox x:Name="WizEdFishHourStart" Width="70" Height="30" Margin="0,0,8,0"
+                                                     ToolTip="In-game hour (0-24) when catching may begin. Leave empty for no limit."
+                                                     PreviewTextInput="NumericPreviewTextInput" DataObject.Pasting="NumericPasting"
+                                                     TextChanged="WizEdFishHourStart_TextChanged"
+                                                     Style="{StaticResource CompactTextBox}"/>
+                                            <TextBlock Text="to" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                       Foreground="{DynamicResource MaterialDesignBody}"/>
+                                            <TextBox x:Name="WizEdFishHourEnd" Width="70" Height="30" Margin="0,0,8,0"
+                                                     ToolTip="In-game hour (0-24) when catching must end. Leave empty for no limit."
+                                                     PreviewTextInput="NumericPreviewTextInput" DataObject.Pasting="NumericPasting"
+                                                     TextChanged="WizEdFishHourEnd_TextChanged"
+                                                     Style="{StaticResource CompactTextBox}"/>
+                                        </StackPanel>
+
+                                        <Label Grid.Row="2" Grid.Column="0" Content="Min Weight:"
+                                               HorizontalAlignment="Right" Margin="0,0,12,6"
+                                               Style="{StaticResource CompactLabel}"/>
+                                        <TextBox x:Name="WizEdFishMinWeight" Grid.Row="2" Grid.Column="1"
+                                                 Margin="0,0,0,8"
+                                                 ToolTip="Minimum weight of the catch. Leave empty for no limit."
+                                                 PreviewTextInput="FloatPreviewTextInput" DataObject.Pasting="FloatPasting"
+                                                 TextChanged="WizEdFishMinWeight_TextChanged"
+                                                 Style="{StaticResource CompactTextBox}"/>
+
+                                        <Label Grid.Row="3" Grid.Column="0" Content="Fish Class (required):"
+                                               Margin="0,0,0,6" Style="{StaticResource CompactLabel}"/>
+                                        <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button Content="Edit Fish Classes" Click="BtnWizEditCatchFishClass_Click"
+                                                    Style="{StaticResource PrimaryButton}"/>
+                                            <TextBlock x:Name="WizLblFishClassCount" Text="0 selected" VerticalAlignment="Center"
+                                                       Margin="8,0,0,0" Opacity="0.7" FontSize="12"
+                                                       Foreground="{DynamicResource MaterialDesignBody}"/>
+                                        </StackPanel>
+                                        <ListBox x:Name="WizLstFishClass" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                                                 Height="56" Margin="0,0,0,8" Style="{StaticResource MaterialDesignListBox}"/>
+
+                                        <Label Grid.Row="5" Grid.Column="0" Content="Fishing Rod (required):"
+                                               Margin="0,0,0,6" Style="{StaticResource CompactLabel}"/>
+                                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button Content="Edit Rods" Click="BtnWizEditCatchFishRod_Click"
+                                                    Style="{StaticResource PrimaryButton}"/>
+                                            <TextBlock x:Name="WizLblFishRodCount" Text="0 selected" VerticalAlignment="Center"
+                                                       Margin="8,0,0,0" Opacity="0.7" FontSize="12"
+                                                       Foreground="{DynamicResource MaterialDesignBody}"/>
+                                        </StackPanel>
+                                        <ListBox x:Name="WizLstFishRods" Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="2"
+                                                 Height="56" Margin="0,0,0,8" Style="{StaticResource MaterialDesignListBox}"/>
+
+                                        <Label Grid.Row="7" Grid.Column="0" Content="Fishing Bait:"
+                                               Margin="0,0,0,6" Style="{StaticResource CompactLabel}"/>
+                                        <StackPanel Grid.Row="7" Grid.Column="1" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button Content="Edit Baits" Click="BtnWizEditCatchFishBait_Click"
+                                                    Style="{StaticResource PrimaryButton}"/>
+                                            <TextBlock x:Name="WizLblFishBaitCount" Text="0 selected" VerticalAlignment="Center"
+                                                       Margin="8,0,0,0" Opacity="0.7" FontSize="12"
+                                                       Foreground="{DynamicResource MaterialDesignBody}"/>
+                                        </StackPanel>
+                                        <ListBox x:Name="WizLstFishBaits" Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2"
+                                                 Height="56" Margin="0,0,0,8" Style="{StaticResource MaterialDesignListBox}"/>
+
                                     </Grid>
                                 </Border>
 

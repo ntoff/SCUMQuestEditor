@@ -204,6 +204,154 @@ namespace SCUMQuestEditor
             }
         }
 
+        private void BtnWizAddCatchFish_Click(object sender, RoutedEventArgs e)
+        {
+            var condition = new CatchFishCondition
+            {
+                TrackingCaption = "Catch Fish",
+                SequenceIndex = 0,
+                CanBeAutoCompleted = true,
+                FishClass = new List<string>(),
+                FishingRod = new List<string>(),
+                FishingBait = new List<string>(),
+                CircularAreaName = new List<string>(),
+                LocationsShownOnMap = new List<MapLocation>()
+            };
+            _conditions.Add(condition);
+            LvWizConditions.SelectedItem = condition;
+            UpdateNextButtonState();
+        }
+
+        private void UpdateCatchFishCounts()
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            WizLblFishClassCount.Text = $"{catchFish.FishClass?.Count ?? 0} selected";
+            WizLblFishRodCount.Text = $"{catchFish.FishingRod?.Count ?? 0} selected";
+            WizLblFishBaitCount.Text = $"{catchFish.FishingBait?.Count ?? 0} selected";
+        }
+
+        private bool _suppressFishTypeSelection;
+
+        /// <summary>
+        /// Selects the combo item whose Tag matches the given FishType value. Unknown values
+        /// (hand-written quest files) get a temporary item so they survive round-trips.
+        /// </summary>
+        private void SetWizFishType(string value)
+        {
+            _suppressFishTypeSelection = true;
+            foreach (ComboBoxItem item in WizEdFishType.Items)
+            {
+                if (string.Equals(item.Tag?.ToString() ?? "", value, StringComparison.Ordinal))
+                {
+                    WizEdFishType.SelectedItem = item;
+                    _suppressFishTypeSelection = false;
+                    return;
+                }
+            }
+
+            var extra = new ComboBoxItem { Content = string.IsNullOrEmpty(value) ? "Any" : value, Tag = value };
+            WizEdFishType.Items.Add(extra);
+            WizEdFishType.SelectedItem = extra;
+            _suppressFishTypeSelection = false;
+        }
+
+        private void WizEdFishType_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressFishTypeSelection) return;
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            catchFish.FishType = WizEdFishType.SelectedItem is ComboBoxItem item ? item.Tag?.ToString() ?? "" : "";
+            UpdateNextButtonState();
+        }
+
+        private void WizEdFishHourStart_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            if (int.TryParse(WizEdFishHourStart.Text, out int value))
+            {
+                if (value < 0) value = 0;
+                else if (value > 24) value = 24;
+                catchFish.HourOfTheDayStart = value;
+            }
+            else
+            {
+                catchFish.HourOfTheDayStart = null;
+            }
+        }
+
+        private void WizEdFishHourEnd_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            if (int.TryParse(WizEdFishHourEnd.Text, out int value))
+            {
+                if (value < 0) value = 0;
+                else if (value > 24) value = 24;
+                catchFish.HourOfTheDayEnd = value;
+            }
+            else
+            {
+                catchFish.HourOfTheDayEnd = null;
+            }
+        }
+
+        private void WizEdFishMinWeight_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            if (double.TryParse(WizEdFishMinWeight.Text, out double value) && value >= 0)
+                catchFish.MinWeight = value;
+            else
+                catchFish.MinWeight = null;
+        }
+
+        private void BtnWizEditCatchFishClass_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            var dialog = new EditStringListDialog("Edit Fish Classes", catchFish.FishClass, CatchFishSuggestions.Fish) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                catchFish.FishClass = dialog.SelectedItems;
+                WizLstFishClass.ItemsSource = null;
+                WizLstFishClass.ItemsSource = catchFish.FishClass;
+                UpdateCatchFishCounts();
+                UpdateNextButtonState();
+            }
+        }
+
+        private void BtnWizEditCatchFishRod_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            var dialog = new EditStringListDialog("Edit Fishing Rods", catchFish.FishingRod, CatchFishSuggestions.Rods) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                catchFish.FishingRod = dialog.SelectedItems;
+                WizLstFishRods.ItemsSource = null;
+                WizLstFishRods.ItemsSource = catchFish.FishingRod;
+                UpdateCatchFishCounts();
+                UpdateNextButtonState();
+            }
+        }
+
+        private void BtnWizEditCatchFishBait_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedCondition is not CatchFishCondition catchFish) return;
+
+            var dialog = new EditStringListDialog("Edit Fishing Baits", catchFish.FishingBait, CatchFishSuggestions.Bait) { Owner = this };
+            if (dialog.ShowDialog() == true)
+            {
+                catchFish.FishingBait = dialog.SelectedItems;
+                WizLstFishBaits.ItemsSource = null;
+                WizLstFishBaits.ItemsSource = catchFish.FishingBait;
+                UpdateCatchFishCounts();
+                UpdateNextButtonState();
+            }
+        }
+
         private void BtnWizAddElimination_Click(object sender, RoutedEventArgs e)
         {
             var condition = new EliminationCondition
@@ -327,6 +475,22 @@ namespace SCUMQuestEditor
             WizPnlElimination.Visibility = type == "elimination" ? Visibility.Visible : Visibility.Collapsed;
             WizPnlFetch.Visibility = type == "fetch" ? Visibility.Visible : Visibility.Collapsed;
             WizPnlInteraction.Visibility = type == "interaction" ? Visibility.Visible : Visibility.Collapsed;
+            WizPnlCatchFish.Visibility = type == "catchfish" ? Visibility.Visible : Visibility.Collapsed;
+
+            if (condition is CatchFishCondition catchFish)
+            {
+                SetWizFishType(catchFish.FishType);
+                WizEdFishHourStart.Text = catchFish.HourOfTheDayStart?.ToString() ?? "";
+                WizEdFishHourEnd.Text = catchFish.HourOfTheDayEnd?.ToString() ?? "";
+                WizEdFishMinWeight.Text = catchFish.MinWeight?.ToString() ?? "";
+                WizLstFishClass.ItemsSource = null;
+                WizLstFishClass.ItemsSource = catchFish.FishClass;
+                WizLstFishRods.ItemsSource = null;
+                WizLstFishRods.ItemsSource = catchFish.FishingRod;
+                WizLstFishBaits.ItemsSource = null;
+                WizLstFishBaits.ItemsSource = catchFish.FishingBait;
+                UpdateCatchFishCounts();
+            }
 
             if (condition is EliminationCondition elimination)
             {
