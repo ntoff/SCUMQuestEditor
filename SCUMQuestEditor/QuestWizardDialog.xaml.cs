@@ -39,6 +39,7 @@ namespace SCUMQuestEditor
             LvWizConditions.ItemsSource = _conditions;
             LvWizSkills.ItemsSource = _skills;
             LvWizTradeDeals.ItemsSource = _tradeDeals;
+            _tradeDeals.CollectionChanged += (_, _) => GridViewColumnAutoFit.AutoFit(LvWizTradeDeals);
             LvWizRewardItems.ItemsSource = _rewardItems;
 
             WizCbNpc.SelectedIndex = 0;

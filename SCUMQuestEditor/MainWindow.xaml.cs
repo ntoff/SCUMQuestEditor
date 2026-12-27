@@ -229,6 +229,7 @@ namespace SCUMQuestEditor
 
             if (LvSkills != null) LvSkills.ItemsSource = null;
             if (LvTradeDeals != null) LvTradeDeals.ItemsSource = null;
+            GridViewColumnAutoFit.AutoFit(LvTradeDeals);
 
             ConditionsList.Clear();
             LvConditions.ItemsSource = null;
@@ -1009,6 +1010,8 @@ namespace SCUMQuestEditor
                 if (LvRewardItems != null) LvRewardItems.ItemsSource = null;
             }
 
+            GridViewColumnAutoFit.AutoFit(LvTradeDeals);
+
             // --- FIX START ---
             // Clear the observable collection
             ConditionsList.Clear();
@@ -1231,6 +1234,7 @@ namespace SCUMQuestEditor
             RewardPool reward = GetOrCreateCurrentReward();
             LvTradeDeals.ItemsSource = null;
             LvTradeDeals.ItemsSource = reward.TradeDeals;
+            GridViewColumnAutoFit.AutoFit(LvTradeDeals);
 
             LvRewardItems.ItemsSource = null;
             LvRewardItems.ItemsSource = reward.RewardItems;

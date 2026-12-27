@@ -573,10 +573,11 @@
                                               BorderThickness="0" Background="Transparent">
                                         <ListView.View>
                                             <GridView ColumnHeaderContainerStyle="{StaticResource CompactColumnHeader}">
-                                                <GridViewColumn Header="Item" DisplayMemberBinding="{Binding Item}" Width="220"/>
-                                                <GridViewColumn Header="Price" DisplayMemberBinding="{Binding Price}" Width="90"/>
-                                                <GridViewColumn Header="Amount" DisplayMemberBinding="{Binding Amount}" Width="90"/>
-                                                <GridViewColumn Header="Fame" DisplayMemberBinding="{Binding Fame}" Width="90"/>
+                                                <!-- Column widths are set at runtime by GridViewColumnAutoFit to fit the content. -->
+                                                <GridViewColumn Header="Item" DisplayMemberBinding="{Binding Item}"/>
+                                                <GridViewColumn Header="Price" DisplayMemberBinding="{Binding Price}"/>
+                                                <GridViewColumn Header="Amount" DisplayMemberBinding="{Binding Amount}"/>
+                                                <GridViewColumn Header="Fame" DisplayMemberBinding="{Binding Fame}"/>
                                                 <GridViewColumn Header="Allow Excluded" DisplayMemberBinding="{Binding AllowExcluded}"/>
                                             </GridView>
                                         </ListView.View>
