@@ -650,7 +650,7 @@
                                                         Opacity="0.7" FontSize="12"
                                                         Foreground="{DynamicResource MaterialDesignBody}"/>
                                                 </StackPanel>
-                                                <ListBox Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" x:Name="LbFishClass" Height="64" Margin="0,0,0,8"
+                                                <ListBox Grid.Row="4" Grid.Column="1" Grid.ColumnSpan="2" x:Name="LbFishClass" Height="64" Margin="0,0,0,8"
                                                     Style="{StaticResource MaterialDesignListBox}"/>
 
                                                 <Label Grid.Row="5" Grid.Column="0" Content="Fishing Rod:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
@@ -661,7 +661,7 @@
                                                         Opacity="0.7" FontSize="12"
                                                         Foreground="{DynamicResource MaterialDesignBody}"/>
                                                 </StackPanel>
-                                                <ListBox Grid.Row="6" Grid.Column="0" Grid.ColumnSpan="3" x:Name="LbFishRods" Height="64" Margin="0,0,0,8"
+                                                <ListBox Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="2" x:Name="LbFishRods" Height="64" Margin="0,0,0,8"
                                                     Style="{StaticResource MaterialDesignListBox}"/>
 
                                                 <Label Grid.Row="7" Grid.Column="0" Content="Fishing Bait:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
@@ -672,7 +672,7 @@
                                                         Opacity="0.7" FontSize="12"
                                                         Foreground="{DynamicResource MaterialDesignBody}"/>
                                                 </StackPanel>
-                                                <ListBox Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="3" x:Name="LbFishBaits" Height="64" Margin="0,0,0,8"
+                                                <ListBox Grid.Row="8" Grid.Column="1" Grid.ColumnSpan="2" x:Name="LbFishBaits" Height="64" Margin="0,0,0,8"
                                                     Style="{StaticResource MaterialDesignListBox}"/>
 
                                                 <TextBlock Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="3"
