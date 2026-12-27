@@ -1514,9 +1514,19 @@ namespace SCUMQuestEditor
                 };
                 BindingOperations.SetBinding(EdtAutoComplete, CheckBox.IsCheckedProperty, bindingAuto);
 
+                BindingOperations.ClearAllBindings(EdtRemoveMapLocations);
+                var bindingRemoveMap = new Binding("RemoveMapLocationsAsSoonAsCompleted")
+                {
+                    Source = selectedCondition,
+                    Mode = BindingMode.TwoWay,
+                    UpdateSourceTrigger = UpdateSourceTrigger.PropertyChanged
+                };
+                BindingOperations.SetBinding(EdtRemoveMapLocations, CheckBox.IsCheckedProperty, bindingRemoveMap);
+
                 EdtCaption.Text = selectedCondition.TrackingCaption;
                 EdtSequence.Text = selectedCondition.SequenceIndex.ToString();
                 EdtAutoComplete.IsChecked = selectedCondition.CanBeAutoCompleted;
+                EdtRemoveMapLocations.IsChecked = selectedCondition.RemoveMapLocationsAsSoonAsCompleted;
 
                 string type = selectedCondition.Type.ToLower();
 
@@ -1655,6 +1665,7 @@ namespace SCUMQuestEditor
             EdtCaption.Text = condition.TrackingCaption;
             EdtSequence.Text = condition.SequenceIndex.ToString();
             EdtAutoComplete.IsChecked = condition.CanBeAutoCompleted;
+            EdtRemoveMapLocations.IsChecked = condition.RemoveMapLocationsAsSoonAsCompleted;
 
             string type = condition.Type.ToLower();
 
@@ -1802,10 +1813,12 @@ namespace SCUMQuestEditor
             BindingOperations.ClearAllBindings(EdtCaption);
             BindingOperations.ClearAllBindings(EdtSequence);
             BindingOperations.ClearAllBindings(EdtAutoComplete);
+            BindingOperations.ClearAllBindings(EdtRemoveMapLocations);
 
             EdtCaption.Text = "";
             EdtSequence.Text = "0";
             EdtAutoComplete.IsChecked = false;
+            EdtRemoveMapLocations.IsChecked = false;
 
             ChkPlayerKeepsItems.IsChecked = false;
             ChkDisablePurchase.IsChecked = true;

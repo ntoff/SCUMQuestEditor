@@ -47,6 +47,10 @@ namespace SCUMQuestEditor.Converters
             writer.WriteString("TrackingCaption", value.TrackingCaption);
             writer.WriteNumber("SequenceIndex", value.SequenceIndex);
             writer.WriteBoolean("CanBeAutoCompleted", value.CanBeAutoCompleted);
+            if (value.RemoveMapLocationsAsSoonAsCompleted)
+            {
+                writer.WriteBoolean("RemoveMapLocationsAsSoonAsCompleted", true);
+            }
             writer.WriteString("Type", value.Type);
 
             if (value is CatchFishCondition catchFish)

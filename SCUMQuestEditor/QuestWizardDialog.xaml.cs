@@ -469,6 +469,7 @@ namespace SCUMQuestEditor
             WizEdCaption.Text = condition.TrackingCaption;
             WizEdSequence.Text = condition.SequenceIndex.ToString();
             WizEdAutoComplete.IsChecked = condition.CanBeAutoCompleted;
+            WizEdRemoveMapLocations.IsChecked = condition.RemoveMapLocationsAsSoonAsCompleted;
 
             string type = condition.Type.ToLowerInvariant();
 
@@ -547,6 +548,12 @@ namespace SCUMQuestEditor
         {
             if (_selectedCondition != null)
                 _selectedCondition.CanBeAutoCompleted = WizEdAutoComplete.IsChecked == true;
+        }
+
+        private void WizEdRemoveMapLocations_Changed(object sender, RoutedEventArgs e)
+        {
+            if (_selectedCondition != null)
+                _selectedCondition.RemoveMapLocationsAsSoonAsCompleted = WizEdRemoveMapLocations.IsChecked == true;
         }
 
         private void WizEdKillAmount_TextChanged(object sender, TextChangedEventArgs e)

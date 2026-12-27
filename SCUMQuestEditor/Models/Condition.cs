@@ -61,6 +61,14 @@ namespace SCUMQuestEditor.Models
             }
         }
 
+        /// <summary>
+        /// When true, the LocationsShownOnMap markers are removed as soon as the player
+        /// interacts with an object in the area, instead of staying on the map until the
+        /// whole quest is completed. Verified in game.
+        /// </summary>
+        [JsonPropertyName("RemoveMapLocationsAsSoonAsCompleted")]
+        public bool RemoveMapLocationsAsSoonAsCompleted { get; set; }
+
         [JsonPropertyName("Type")]
         public string Type { get; set; } = "";
 

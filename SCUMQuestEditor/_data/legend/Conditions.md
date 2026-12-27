@@ -9,7 +9,7 @@ Each quest can have between **1 and 5 conditions**. All conditions must be compl
 - **TrackingCaption**: Text displayed in quest tracking
 - **GamepadOverrideTrackingCaption**: Optional alternate caption for gamepad UI
 - **SequenceIndex**: Order of completion (0 = first)
-- **RemoveMapLocationsAsSoonAsCompleted**: If true, map markers from LocationsShownOnMap are removed as soon as this condition completes
+- **RemoveMapLocationsAsSoonAsCompleted**: If true, map markers from LocationsShownOnMap are removed as soon as the player interacts with an object in the area, instead of staying on the map until the whole quest is completed (verified in game). Omitted from JSON when false.
 - **LocationsShownOnMap**: Areas shown on map for this condition
 
 ## CatchFish Conditions

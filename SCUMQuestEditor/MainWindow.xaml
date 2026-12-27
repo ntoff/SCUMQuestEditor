@@ -485,6 +485,7 @@
                                                     <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="Auto"/>
                                                     <RowDefinition Height="Auto"/>
+                                                    <RowDefinition Height="Auto"/>
                                                 </Grid.RowDefinitions>
 
                                                 <Label Grid.Row="0" Grid.Column="0" Content="Caption:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
@@ -498,6 +499,12 @@
                                                 <Label Grid.Row="2" Grid.Column="0" Content="Auto Complete:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
                                                 <CheckBox x:Name="EdtAutoComplete" Grid.Row="2" Grid.Column="1" Margin="0,5,0,0"
                                                       IsChecked="True"
+                                                      LostFocus="ConditionField_LostFocus"/>
+
+                                                <Label Grid.Row="3" Grid.Column="0" Content="Remove Map Locations:" HorizontalAlignment="Right" Margin="0,0,12,6" Style="{StaticResource CompactLabel}"/>
+                                                <CheckBox x:Name="EdtRemoveMapLocations" Grid.Row="3" Grid.Column="1" Margin="0,5,0,0"
+                                                      ToolTip="When checked, the map markers from LocationsShownOnMap are removed as soon as the player interacts with an object in the area, instead of staying on the map until the whole quest is completed."
+                                                      IsChecked="False"
                                                       LostFocus="ConditionField_LostFocus"/>
                                             </Grid>
                                         </Border>
