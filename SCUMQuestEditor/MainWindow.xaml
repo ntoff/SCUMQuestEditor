@@ -17,8 +17,13 @@
         DragEnter="MainWindow_DragEnter">
 
     <shell:WindowChrome.WindowChrome>
+        <!-- No resize strip along the top edge: WindowChrome reserves the outer
+             ResizeBorderThickness + CaptionHeight pixels as a non-client resize zone,
+             so mouse events never reach the title bar there. Keeping the top at 0 makes
+             the whole title bar draggable (see TitleBar_MouseLeftButtonDown). The window
+             can still be resized from the left, right, and bottom edges. -->
         <shell:WindowChrome
-                ResizeBorderThickness="5"
+                ResizeBorderThickness="5,0,5,5"
                 CaptionHeight="0"
                 CornerRadius="12,12,12,12"
                 GlassFrameThickness="0" />
@@ -26,11 +31,19 @@
 
     <DockPanel>
         <!-- Custom Title Bar -->
-        <Border DockPanel.Dock="Top" Height="36" Background="{DynamicResource MaterialDesignPaper}">
+        <!-- IsHitTestVisibleInChrome is inherited by all children and keeps the whole
+             title bar - including its left/right ends, which overlap WindowChrome's
+             invisible resize bands - in the client area, so clicks there drag the
+             window instead of resizing it. -->
+        <Border DockPanel.Dock="Top" Height="36" Background="{DynamicResource MaterialDesignPaper}"
+                shell:WindowChrome.IsHitTestVisibleInChrome="True">
             <Border.BorderBrush>
                 <SolidColorBrush Color="{DynamicResource MaterialDesignDividerColor}"/>
             </Border.BorderBrush>
-            <Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <!-- Background="Transparent" is required: a Grid with a null Background is
+                 not hit-testable in its empty areas, so clicks there would land on the
+                 Border instead and never reach this Grid's drag handler. -->
+            <Grid MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Background="Transparent">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
                                                     <ColumnDefinition Width="*"/>
