@@ -292,6 +292,7 @@ namespace SCUMQuestEditor.ViewModels
                         Settings.SecondaryColor = loaded.SecondaryColor;
                         Settings.ErrorHighlightColor = loaded.ErrorHighlightColor;
                         Settings.DarkMode = loaded.DarkMode;
+                        Settings.CheckForUpdatesOnStartup = loaded.CheckForUpdatesOnStartup;
                     }
                 }
             }
@@ -924,7 +925,8 @@ namespace SCUMQuestEditor.ViewModels
                 _vm.Settings.PrimaryColor,
                 _vm.Settings.SecondaryColor,
                 _vm.Settings.ErrorHighlightColor,
-                _vm.Settings.DarkMode);
+                _vm.Settings.DarkMode,
+                _vm.Settings.CheckForUpdatesOnStartup);
             dialog.Owner = Application.Current.MainWindow;
             dialog.ShowDialog();
             if (dialog.DialogResult == true)
@@ -933,6 +935,7 @@ namespace SCUMQuestEditor.ViewModels
                 _vm.Settings.SecondaryColor = dialog.SecondaryColor;
                 _vm.Settings.ErrorHighlightColor = dialog.ErrorColor;
                 _vm.Settings.DarkMode = dialog.DarkMode;
+                _vm.Settings.CheckForUpdatesOnStartup = dialog.CheckForUpdatesOnStartup;
                 _vm.SaveSettings();
                 _vm.ApplyDarkMode(dialog.DarkMode);
                 _vm.ApplyTheme(dialog.PrimaryColor, dialog.SecondaryColor);

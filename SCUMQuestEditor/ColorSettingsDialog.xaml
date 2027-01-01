@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-        Title="Appearance Settings" Height="720" Width="580"
+        Title="Settings" Height="720" Width="580"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="{DynamicResource MaterialDesignBackground}"
@@ -19,45 +19,85 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- Theme Toggle -->
-            <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="12,8" Margin="0,0,0,16">
-                <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="Light Mode" VerticalAlignment="Center" Margin="0,0,12,0"
-                               Foreground="{DynamicResource MaterialDesignBody}" FontSize="13"/>
-                    <ToggleButton x:Name="TglDarkMode" Width="48" Height="24" Margin="0,0,12,0"
-                                  IsChecked="True" Background="#424242"
-                                  Checked="TglDarkMode_Checked" Unchecked="TglDarkMode_Unchecked"
-                                  Cursor="Hand">
-                        <ToggleButton.Template>
-                            <ControlTemplate TargetType="ToggleButton">
-                                <Border x:Name="PART_Background" Background="#424242" CornerRadius="12"
-                                        IsHitTestVisible="True" Cursor="Hand">
-                                    <Ellipse x:Name="Dot" Width="18" Height="18" Fill="White"
-                                             HorizontalAlignment="Right" Margin="0,0,3,0" VerticalAlignment="Center">
-                                        <Ellipse.RenderTransform>
-                                            <TranslateTransform x:Name="DotOffset" X="0"/>
-                                        </Ellipse.RenderTransform>
-                                    </Ellipse>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsChecked" Value="True">
-                                        <Setter TargetName="PART_Background" Property="Background" Value="#424242"/>
-                                        <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
-                                        <Setter TargetName="Dot" Property="Margin" Value="0,0,3,0"/>
-                                    </Trigger>
-                                    <Trigger Property="IsChecked" Value="False">
-                                        <Setter TargetName="PART_Background" Property="Background" Value="#FFA000"/>
-                                        <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Left"/>
-                                        <Setter TargetName="Dot" Property="Margin" Value="3,0,0,0"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </ToggleButton.Template>
-                    </ToggleButton>
-                    <TextBlock Text="Dark Mode" VerticalAlignment="Center"
-                               Foreground="{DynamicResource MaterialDesignBody}" FontSize="13"/>
-                </StackPanel>
-            </Border>
+            <!-- Theme & Update Settings -->
+            <StackPanel Grid.Row="0">
+                <Border Style="{StaticResource CardStyle}" Padding="12,8" Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Light Mode" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Foreground="{DynamicResource MaterialDesignBody}" FontSize="13"/>
+                        <ToggleButton x:Name="TglDarkMode" Width="48" Height="24" Margin="0,0,12,0"
+                                      IsChecked="True" Background="#424242"
+                                      Checked="TglDarkMode_Checked" Unchecked="TglDarkMode_Unchecked"
+                                      Cursor="Hand">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="PART_Background" Background="#757575" CornerRadius="12"
+                                            IsHitTestVisible="True" Cursor="Hand">
+                                        <Ellipse x:Name="Dot" Width="18" Height="18" Fill="White"
+                                                 HorizontalAlignment="Right" Margin="0,0,3,0" VerticalAlignment="Center">
+                                            <Ellipse.RenderTransform>
+                                                <TranslateTransform x:Name="DotOffset" X="0"/>
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <!-- The track color is applied in code (active = primary
+                                             color, inactive = gray); triggers only move the dot. -->
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
+                                            <Setter TargetName="Dot" Property="Margin" Value="0,0,3,0"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="False">
+                                            <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Left"/>
+                                            <Setter TargetName="Dot" Property="Margin" Value="3,0,0,0"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                        <TextBlock Text="Dark Mode" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource MaterialDesignBody}" FontSize="13"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Automatic Update Check (off by default) -->
+                <Border Style="{StaticResource CardStyle}" Padding="12,8">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Check for updates automatically on startup" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   Foreground="{DynamicResource MaterialDesignBody}" FontSize="13"/>
+                        <ToggleButton x:Name="TglAutoUpdate" Width="48" Height="24"
+                                      IsChecked="False" Background="#757575"
+                                      Checked="TglAutoUpdate_Checked" Unchecked="TglAutoUpdate_Unchecked"
+                                      Cursor="Hand">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="PART_Background" Background="#757575" CornerRadius="12"
+                                            IsHitTestVisible="True" Cursor="Hand">
+                                        <Ellipse x:Name="Dot" Width="18" Height="18" Fill="White"
+                                                 HorizontalAlignment="Left" Margin="3,0,0,0" VerticalAlignment="Center">
+                                            <Ellipse.RenderTransform>
+                                                <TranslateTransform x:Name="DotOffset" X="0"/>
+                                            </Ellipse.RenderTransform>
+                                        </Ellipse>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <!-- The track color is applied in code (active = primary
+                                             color, inactive = gray); triggers only move the dot. -->
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Right"/>
+                                            <Setter TargetName="Dot" Property="Margin" Value="0,0,3,0"/>
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="False">
+                                            <Setter TargetName="Dot" Property="HorizontalAlignment" Value="Left"/>
+                                            <Setter TargetName="Dot" Property="Margin" Value="3,0,0,0"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
 
             <!-- Color Swatches -->
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">

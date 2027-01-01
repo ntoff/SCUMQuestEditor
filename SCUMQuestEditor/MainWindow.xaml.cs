@@ -78,6 +78,11 @@ namespace SCUMQuestEditor
             InitConditions();
             LoadDataFiles();
             UpdateWindowTitle();
+
+            // Optional startup update check (disabled by default). Runs in the
+            // background and only shows the update dialog when an update exists.
+            if (Settings.CheckForUpdatesOnStartup)
+                _ = RunUpdateCheckAsync(automatic: true);
         }
 
         private void LoadDataFiles()
@@ -159,6 +164,7 @@ namespace SCUMQuestEditor
                         Settings.SecondaryColor = loaded.SecondaryColor;
                         Settings.ErrorHighlightColor = loaded.ErrorHighlightColor;
                         Settings.DarkMode = loaded.DarkMode;
+                        Settings.CheckForUpdatesOnStartup = loaded.CheckForUpdatesOnStartup;
                     }
                 }
             }
@@ -623,7 +629,7 @@ namespace SCUMQuestEditor
 
         private void AppearanceSettings_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new ColorSettingsDialog(this, Settings.PrimaryColor, Settings.SecondaryColor, Settings.ErrorHighlightColor, Settings.DarkMode);
+            var dialog = new ColorSettingsDialog(this, Settings.PrimaryColor, Settings.SecondaryColor, Settings.ErrorHighlightColor, Settings.DarkMode, Settings.CheckForUpdatesOnStartup);
             dialog.Owner = this;
             dialog.ShowDialog();
 
@@ -633,6 +639,7 @@ namespace SCUMQuestEditor
                 Settings.SecondaryColor = dialog.SecondaryColor;
                 Settings.ErrorHighlightColor = dialog.ErrorColor;
                 Settings.DarkMode = dialog.DarkMode;
+                Settings.CheckForUpdatesOnStartup = dialog.CheckForUpdatesOnStartup;
                 SaveSettings();
                 ApplyDarkMode(dialog.DarkMode);
                 ApplyTheme(dialog.PrimaryColor, dialog.SecondaryColor);
@@ -706,102 +713,136 @@ namespace SCUMQuestEditor
 
         private async void CheckProgramUpdates_Click(object sender, RoutedEventArgs e)
         {
-            using var client = new HttpClient();
-            client.Timeout = TimeSpan.FromSeconds(10);
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("SCUMQuestEditor");
+            await RunUpdateCheckAsync(automatic: false);
+        }
 
-            var response = await client.GetAsync("https://api.github.com/repos/ntoff/SCUMQuestEditor/tags");
-            response.EnsureSuccessStatusCode();
-            var json = await response.Content.ReadAsStringAsync();
-
-            using var doc = JsonDocument.Parse(json);
-            var tags = doc.RootElement.EnumerateArray()
-                .Select(e => e.GetProperty("name").GetString())
-                .Where(n => !string.IsNullOrEmpty(n) && n != "autobuild")
-                .ToList();
-
-            if (tags.Count == 0)
+        /// <summary>
+        /// Checks GitHub for a newer release. The manual check reports every
+        /// outcome (including "up to date"); the automatic startup check only
+        /// notifies the user when an update is actually available and stays
+        /// silent on network problems.
+        /// </summary>
+        private async Task RunUpdateCheckAsync(bool automatic)
+        {
+            try
             {
-                var dlg = new UpdateCheckResultDialog("Check Updates", "No tags found on GitHub.");
-                dlg.Owner = this;
-                dlg.ShowDialog();
-                return;
-            }
+                using var client = new HttpClient();
+                client.Timeout = TimeSpan.FromSeconds(10);
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("SCUMQuestEditor");
 
-            var latestTag = tags[0]!;
-            var latestVersion = latestTag.TrimStart('v');
+                var response = await client.GetAsync("https://api.github.com/repos/ntoff/SCUMQuestEditor/tags");
+                response.EnsureSuccessStatusCode();
+                var json = await response.Content.ReadAsStringAsync();
 
-            int cmp = CompareVersions(BuildInfo.Version, latestVersion);
+                using var doc = JsonDocument.Parse(json);
+                var tags = doc.RootElement.EnumerateArray()
+                    .Select(e => e.GetProperty("name").GetString())
+                    .Where(n => !string.IsNullOrEmpty(n) && n != "autobuild")
+                    .ToList();
 
-            if (cmp < 0)
-            {
-                var releaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
-
-                // Try to find the release zip so we can offer an automatic update.
-                var zip = await FindReleaseZipUrl(client, latestVersion);
-                bool canAutoUpdate = zip != null;
-
-                var dlg = new UpdateCheckResultDialog(
-                    "Update Available",
-                    $"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}",
-                    releaseUrl,
-                    true,
-                    showUpdate: canAutoUpdate);
-                dlg.Owner = this;
-                var result = dlg.ShowDialog() == true;
-                if (result)
+                if (tags.Count == 0)
                 {
-                    if (dlg.UpdateChosen && zip != null && LaunchUpdater(zip.Value.Url, zip.Value.Sha256))
+                    if (!automatic)
                     {
-                        // Hand over to the updater and close immediately; it will
-                        // install the update and offer a Launch button to restart.
-                        Application.Current.Shutdown();
+                        var dlg = new UpdateCheckResultDialog("Check Updates", "No tags found on GitHub.");
+                        dlg.Owner = this;
+                        dlg.ShowDialog();
+                    }
+                    return;
+                }
+
+                var latestTag = tags[0]!;
+                var latestVersion = latestTag.TrimStart('v');
+
+                int cmp = CompareVersions(BuildInfo.Version, latestVersion);
+
+                if (cmp < 0)
+                {
+                    var releaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
+
+                    // Try to find the release zip so we can offer an automatic update.
+                    var zip = await FindReleaseZipUrl(client, latestVersion);
+                    bool canAutoUpdate = zip != null;
+
+                    var dlg = new UpdateCheckResultDialog(
+                        "Update Available",
+                        $"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}",
+                        releaseUrl,
+                        true,
+                        showUpdate: canAutoUpdate);
+                    dlg.Owner = this;
+                    var result = dlg.ShowDialog() == true;
+                    if (result)
+                    {
+                        if (dlg.UpdateChosen && zip != null && LaunchUpdater(zip.Value.Url, zip.Value.Sha256))
+                        {
+                            // Hand over to the updater and close immediately; it will
+                            // install the update and offer a Launch button to restart.
+                            Application.Current.Shutdown();
+                        }
+                        else
+                        {
+                            Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true });
+                        }
+                    }
+                }
+                else if (!automatic)
+                {
+                    if (cmp == 0)
+                    {
+                        var dlg = new UpdateCheckResultDialog(
+                            "Check Updates",
+                            $"You are running the latest version: v{BuildInfo.Version}");
+                        dlg.Owner = this;
+                        dlg.ShowDialog();
                     }
                     else
                     {
-                        Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true });
-                    }
-                }
-            }
-            else if (cmp == 0)
-            {
-                var dlg = new UpdateCheckResultDialog(
-                    "Check Updates",
-                    $"You are running the latest version: v{BuildInfo.Version}");
-                dlg.Owner = this;
-                dlg.ShowDialog();
-            }
-            else
-            {
-                // Try to find the latest actual release URL via GitHub API
-                string? latestReleaseUrl = null;
-                try
-                {
-                    var releasesResponse = await client.GetAsync("https://api.github.com/repos/ntoff/SCUMQuestEditor/releases/latest");
-                    if (releasesResponse.IsSuccessStatusCode)
-                    {
-                        var releasesJson = await releasesResponse.Content.ReadAsStringAsync();
-                        using var releasesDoc = JsonDocument.Parse(releasesJson);
-                        latestReleaseUrl = releasesDoc.RootElement.GetProperty("html_url").GetString();
-                    }
-                }
-                catch
-                {
-                    // Fall through to general releases page
-                }
+                        // Try to find the latest actual release URL via GitHub API
+                        string? latestReleaseUrl = null;
+                        try
+                        {
+                            var releasesResponse = await client.GetAsync("https://api.github.com/repos/ntoff/SCUMQuestEditor/releases/latest");
+                            if (releasesResponse.IsSuccessStatusCode)
+                            {
+                                var releasesJson = await releasesResponse.Content.ReadAsStringAsync();
+                                using var releasesDoc = JsonDocument.Parse(releasesJson);
+                                latestReleaseUrl = releasesDoc.RootElement.GetProperty("html_url").GetString();
+                            }
+                        }
+                        catch
+                        {
+                            // Fall through to general releases page
+                        }
 
-                var displayUrl = latestReleaseUrl ?? "https://github.com/ntoff/SCUMQuestEditor/releases";
-                var dlg = new UpdateCheckResultDialog(
-                    "Check Updates",
-                    $"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.",
-                    displayUrl,
-                    true);
-                dlg.Owner = this;
-                var result = dlg.ShowDialog() == true;
-                if (result)
-                {
-                    Process.Start(new ProcessStartInfo(displayUrl) { UseShellExecute = true });
+                        var displayUrl = latestReleaseUrl ?? "https://github.com/ntoff/SCUMQuestEditor/releases";
+                        var dlg = new UpdateCheckResultDialog(
+                            "Check Updates",
+                            $"Your version ({BuildInfo.Version}) is newer than the latest tag ({latestVersion}).\n\nThis may be a pre-release or custom build.",
+                            displayUrl,
+                            true);
+                        dlg.Owner = this;
+                        var result = dlg.ShowDialog() == true;
+                        if (result)
+                        {
+                            Process.Start(new ProcessStartInfo(displayUrl) { UseShellExecute = true });
+                        }
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+                // The automatic check must never disturb the user when offline;
+                // the manual check reports the failure. This also keeps network
+                // errors from crashing the app during an async startup check.
+                if (automatic)
+                    Log("Automatic update check failed: " + ex.Message);
+                else
+                    MessageBox.Show(
+                        "Checking for updates failed:\n\n" + ex.Message,
+                        "Check Updates",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
             }
         }
 

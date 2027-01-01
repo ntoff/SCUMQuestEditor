@@ -10,6 +10,13 @@
     <ApplicationIcon>ICON\icon.ico</ApplicationIcon>
     <UseWindowsForms>False</UseWindowsForms>
     <FileVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)Version.txt').Trim())</FileVersion>
+    <!-- NETSDK1236 is a known SDK false positive that appears when a
+         single-file app references a single-file project: the bundler warns
+         that the referenced project's apphost/runtimeconfig were "excluded"
+         from this bundle, but those files were never meant to be part of the
+         app's bundle - the updater is a separate executable that the
+         PublishUpdater target places next to the app. -->
+    <NoWarn>$(NoWarn);NETSDK1236</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
