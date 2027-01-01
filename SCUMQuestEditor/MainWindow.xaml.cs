@@ -736,16 +736,31 @@ namespace SCUMQuestEditor
             if (cmp < 0)
             {
                 var releaseUrl = $"https://github.com/ntoff/SCUMQuestEditor/releases/tag/v{latestVersion}";
+
+                // Try to find the release zip so we can offer an automatic update.
+                var zip = await FindReleaseZipUrl(client, latestVersion);
+                bool canAutoUpdate = zip != null;
+
                 var dlg = new UpdateCheckResultDialog(
                     "Update Available",
                     $"A new version is available!\n\nCurrent: v{BuildInfo.Version}\nLatest: v{latestVersion}",
                     releaseUrl,
-                    true);
+                    true,
+                    showUpdate: canAutoUpdate);
                 dlg.Owner = this;
                 var result = dlg.ShowDialog() == true;
                 if (result)
                 {
-                    Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true });
+                    if (dlg.UpdateChosen && zip != null && LaunchUpdater(zip.Value.Url, zip.Value.Sha256))
+                    {
+                        // Hand over to the updater and close immediately; it will
+                        // install the update and offer a Launch button to restart.
+                        Application.Current.Shutdown();
+                    }
+                    else
+                    {
+                        Process.Start(new ProcessStartInfo(releaseUrl) { UseShellExecute = true });
+                    }
                 }
             }
             else if (cmp == 0)
@@ -787,6 +802,134 @@ namespace SCUMQuestEditor
                 {
                     Process.Start(new ProcessStartInfo(displayUrl) { UseShellExecute = true });
                 }
+            }
+        }
+
+        /// <summary>
+        /// Looks up the release for the given version tag and returns the
+        /// download URL and SHA-256 digest of its release zip asset, or null
+        /// if none can be found. Only GitHub https URLs are accepted; the
+        /// asset is preferred by its expected release name.
+        /// </summary>
+        private async Task<(string Url, string? Sha256)?> FindReleaseZipUrl(HttpClient client, string version)
+        {
+            try
+            {
+                var response = await client.GetAsync(
+                    $"https://api.github.com/repos/ntoff/SCUMQuestEditor/releases/tags/v{version}");
+                if (!response.IsSuccessStatusCode)
+                    return null;
+
+                var json = await response.Content.ReadAsStringAsync();
+                using var doc = JsonDocument.Parse(json);
+                if (!doc.RootElement.TryGetProperty("assets", out var assets))
+                    return null;
+
+                string expectedName = $"SCUMQuestEditor-v{version}.zip";
+                string? fallbackUrl = null;
+                string? fallbackDigest = null;
+
+                foreach (var asset in assets.EnumerateArray())
+                {
+                    string? name = asset.TryGetProperty("name", out var nameEl) ? nameEl.GetString() : null;
+                    string? url = asset.TryGetProperty("browser_download_url", out var urlEl) ? urlEl.GetString() : null;
+                    if (name == null || url == null || !name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
+                        continue;
+
+                    // GitHub reports a SHA-256 digest for release assets; pass it
+                    // to the updater so it can verify the download before
+                    // installing it.
+                    string? digest = null;
+                    if (asset.TryGetProperty("digest", out var digestEl))
+                    {
+                        string? d = digestEl.GetString();
+                        if (d != null && d.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                            digest = d.Substring("sha256:".Length);
+                    }
+
+                    if (string.Equals(name, expectedName, StringComparison.OrdinalIgnoreCase))
+                        return IsAllowedDownloadUrl(url) ? (url, digest) : null;
+
+                    if (fallbackUrl == null && name.StartsWith("SCUMQuestEditor", StringComparison.OrdinalIgnoreCase))
+                    {
+                        fallbackUrl = url;
+                        fallbackDigest = digest;
+                    }
+                }
+
+                if (fallbackUrl != null && IsAllowedDownloadUrl(fallbackUrl))
+                    return (fallbackUrl, fallbackDigest);
+            }
+            catch
+            {
+                // Fall back to the manual release page below.
+            }
+
+            return null;
+        }
+
+        /// <summary>
+        /// True if the URL is an absolute https URL on the standard port whose
+        /// host is github.com or githubusercontent.com (including subdomains;
+        /// compared in punycode form so Unicode homoglyph hosts cannot slip
+        /// through). Update download URLs are validated with this before being
+        /// handed to the updater.
+        /// </summary>
+        private static bool IsAllowedDownloadUrl(string url)
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+                return false;
+            if (!string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase))
+                return false;
+            if (uri.Port != 443)
+                return false;
+            string host = uri.IdnHost;
+            return host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+                || host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase)
+                || host.Equals("githubusercontent.com", StringComparison.OrdinalIgnoreCase)
+                || host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Starts the bundled updater, which shows its own progress window while
+        /// downloading and installing the new version over this installation.
+        /// Returns false if the updater could not be started.
+        /// </summary>
+        private bool LaunchUpdater(string zipUrl, string? sha256)
+        {
+            try
+            {
+                // Defense in depth: never hand a non-GitHub URL to the updater.
+                if (!IsAllowedDownloadUrl(zipUrl))
+                {
+                    Log($"Refusing to update: '{zipUrl}' is not a GitHub https download URL.");
+                    return false;
+                }
+
+                string installDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\', '/');
+                string updaterPath = Path.Combine(installDir, "SCUMQuestEditor.Updater.exe");
+                if (!File.Exists(updaterPath))
+                {
+                    Log($"Updater not found at {updaterPath}; falling back to the release page.");
+                    return false;
+                }
+
+                string args = $"--url \"{zipUrl}\" --dir \"{installDir}\" --app-pid {Environment.ProcessId}";
+                if (!string.IsNullOrEmpty(sha256))
+                    args += $" --sha256 {sha256}";
+
+                var psi = new ProcessStartInfo
+                {
+                    FileName = updaterPath,
+                    Arguments = args,
+                    UseShellExecute = false,
+                };
+                Process.Start(psi);
+                return true;
+            }
+            catch
+            {
+                return false;
             }
         }
 

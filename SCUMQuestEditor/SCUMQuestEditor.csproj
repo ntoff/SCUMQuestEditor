@@ -28,6 +28,15 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Build-order dependency only (no assembly reference): ensures the updater
+         is built before the app so CopyUpdaterToOutput can place it next to the
+         app executable for Debug/development runs. -->
+    <ProjectReference Include="..\SCUMQuestEditor.Updater\SCUMQuestEditor.Updater.csproj">
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+
+  <ItemGroup>
     <None Update="_data\EliminationTargets.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
@@ -68,6 +77,27 @@
 
   <Target Name="SetBuildDate" BeforeTargets="CoreCompile">
     <Exec Command="powershell -ExecutionPolicy Bypass -File &quot;$(ProjectDir)Scripts\UpdateBuildInfo.ps1&quot;" />
+  </Target>
+
+  <Target Name="CopyUpdaterToOutput" AfterTargets="Build">
+    <!-- Place the updater next to the app executable so "Check Updates" can
+         launch it during development runs (publish output is handled by
+         PublishUpdater). -->
+    <ItemGroup>
+      <UpdaterBuildFiles Include="$(ProjectDir)..\SCUMQuestEditor.Updater\bin\$(Configuration)\net10.0-windows\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(UpdaterBuildFiles)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="PublishUpdater" BeforeTargets="ZipPublishOutput">
+    <!-- Publish the updater to a staging folder first: passing $(PublishDir)
+         directly would end in a trailing backslash that escapes the closing
+         quote on the command line. The Copy task then moves it into place. -->
+    <Exec Command="dotnet publish &quot;$(ProjectDir)..\SCUMQuestEditor.Updater\SCUMQuestEditor.Updater.csproj&quot; -c Release -o &quot;$(ProjectDir)..\SCUMQuestEditor.Updater\bin\publish-merged&quot; --nologo -v quiet" />
+    <ItemGroup>
+      <UpdaterPublishFiles Include="$(ProjectDir)..\SCUMQuestEditor.Updater\bin\publish-merged\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(UpdaterPublishFiles)" DestinationFolder="$(PublishDir)" SkipUnchangedFiles="false" />
   </Target>
 
   <Target Name="ZipPublishOutput" AfterTargets="Publish">

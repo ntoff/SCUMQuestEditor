@@ -2,6 +2,8 @@
 *.exe
 SCUMQuestEditor/bin
 SCUMQuestEditor/obj
+SCUMQuestEditor.Updater/bin
+SCUMQuestEditor.Updater/obj
 SCUMQuestEditor/Properties/*
 SCUMQuestEditor/_data/EliminationWeapons.json
 SCUMQuestEditor/_data/SCUM.log

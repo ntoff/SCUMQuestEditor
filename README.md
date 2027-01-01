@@ -4,6 +4,9 @@ Tool for creating custom quests in the video game SCUM.
 
 Requires the .NET 10 runtime https://dotnet.microsoft.com/en-us/download
 
+Install the tool in a regular folder (for example somewhere under your user profile), not in a system folder like Program Files.  
+The built-in updater replaces files directly in the installation directory, which needs write access there.
+
 A lot of the safeties have been turned off and limits disabled.  
 This means it's possible to create quests that don't conform to the standards set out in the documentation.  
 It's up to the end user to know these limits.  
@@ -30,4 +33,5 @@ It attempts to do some basic validation by making sure certain elements aren't m
 # Privacy
 
 This tool does not collect user information or usage statistics. It does include the option to check for updates which then reaches out
-to github to check against the latest version tag. This feature is entirely user driven and in no way automated. See github's privacy policies for the data they would collect during such an action.
+to github to check against the latest version tag. When an update is available, the tool can also download and install the release zip
+directly from github using the bundled updater program. This feature is entirely user driven and in no way automated. See github's privacy policies for the data they would collect during such an action.

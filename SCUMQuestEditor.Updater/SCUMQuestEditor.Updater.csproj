@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <StartupObject>SCUMQuestEditor.Updater.Program</StartupObject>
+    <AssemblyName>SCUMQuestEditor.Updater</AssemblyName>
+    <RootNamespace>SCUMQuestEditor.Updater</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Single file so the updater can copy itself to %TEMP% and run the copy:
+         a plain exe depends on SCUMQuestEditor.Updater.dll sitting next to it,
+         which would not exist in the temp location. -->
+    <PublishSingleFile>true</PublishSingleFile>
+    <SelfContained>false</SelfContained>
+  </PropertyGroup>
+
+</Project>

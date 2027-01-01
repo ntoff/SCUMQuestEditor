@@ -12,13 +12,22 @@ namespace SCUMQuestEditor
 
         public bool? Result { get; private set; }
 
-        public UpdateCheckResultDialog(string title, string message, string? linkUrl = null, bool showYesNo = false)
+        /// <summary>
+        /// True when the user clicked the "Update" button (three-button mode).
+        /// </summary>
+        public bool UpdateChosen { get; private set; }
+
+        public UpdateCheckResultDialog(string title, string message, string? linkUrl = null, bool showYesNo = false,
+            string yesText = "Go To Release", string noText = "Cancel", bool showUpdate = false)
         {
             InitializeComponent();
             DataContext = this;
             DialogTitle = title;
             DialogMessage = message;
             DialogLinkUrl = linkUrl;
+
+            BtnYes.Content = yesText;
+            BtnNo.Content = noText;
 
             if (!string.IsNullOrEmpty(linkUrl))
             {
@@ -30,6 +39,14 @@ namespace SCUMQuestEditor
                 BtnYes.Visibility = Visibility.Visible;
                 BtnNo.Visibility = Visibility.Visible;
                 BtnOk.Visibility = Visibility.Collapsed;
+            }
+
+            if (showUpdate)
+            {
+                // Three-button mode: Update / Go To Release / Cancel.
+                // The extra button needs more width than the default 320.
+                Width = 430;
+                BtnUpdate.Visibility = Visibility.Visible;
             }
         }
 
@@ -43,6 +60,14 @@ namespace SCUMQuestEditor
 
         private void BtnOk_Click(object sender, RoutedEventArgs e)
         {
+            Result = true;
+            DialogResult = true;
+            Close();
+        }
+
+        private void BtnUpdate_Click(object sender, RoutedEventArgs e)
+        {
+            UpdateChosen = true;
             Result = true;
             DialogResult = true;
             Close();
