@@ -742,7 +742,9 @@ namespace SCUMQuestEditor
 
                 if (tags.Count == 0)
                 {
-                    if (!automatic)
+                    if (automatic)
+                        Log("Automatic update check: no tags found on GitHub.");
+                    else
                     {
                         var dlg = new UpdateCheckResultDialog("Check Updates", "No tags found on GitHub.");
                         dlg.Owner = this;
@@ -828,6 +830,14 @@ namespace SCUMQuestEditor
                             Process.Start(new ProcessStartInfo(displayUrl) { UseShellExecute = true });
                         }
                     }
+                }
+                else
+                {
+                    // Automatic mode with nothing to do: stay silent, but record
+                    // the outcome so a missing dialog can always be explained
+                    // after the fact (e.g. GitHub's API still catching up with a
+                    // tag that was pushed moments ago).
+                    Log($"Automatic update check: current v{BuildInfo.Version}, latest v{latestVersion} - nothing to do.");
                 }
             }
             catch (Exception ex)
