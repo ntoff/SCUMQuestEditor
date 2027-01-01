@@ -913,8 +913,9 @@ namespace SCUMQuestEditor
         /// True if the URL is an absolute https URL on the standard port whose
         /// host is github.com or githubusercontent.com (including subdomains;
         /// compared in punycode form so Unicode homoglyph hosts cannot slip
-        /// through). Update download URLs are validated with this before being
-        /// handed to the updater.
+        /// through) AND whose path points into the locked
+        /// ntoff/SCUMQuestEditor repository. Update download URLs are validated
+        /// with this before being handed to the updater.
         /// </summary>
         private static bool IsAllowedDownloadUrl(string url)
         {
@@ -925,10 +926,20 @@ namespace SCUMQuestEditor
             if (uri.Port != 443)
                 return false;
             string host = uri.IdnHost;
-            return host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
+            bool githubHost = host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
                 || host.EndsWith(".github.com", StringComparison.OrdinalIgnoreCase)
                 || host.Equals("githubusercontent.com", StringComparison.OrdinalIgnoreCase)
                 || host.EndsWith(".githubusercontent.com", StringComparison.OrdinalIgnoreCase);
+            if (!githubHost)
+                return false;
+
+            string path = uri.AbsolutePath;
+            if (path.Contains("..", StringComparison.Ordinal) ||
+                path.Contains("%2e", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return path.StartsWith("/ntoff/SCUMQuestEditor/releases/download/", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("/repos/ntoff/SCUMQuestEditor/", StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>

@@ -160,9 +160,9 @@ namespace SCUMQuestEditor.Updater
         private static readonly string[] AllowedUrlDomains = { "github.com", "githubusercontent.com" };
 
         /// <summary>
-        /// Validates a download URL: it must be absolute, https, on port 443,
-        /// and point to a GitHub host. <paramref name="reason"/> describes why
-        /// a URL was rejected.
+        /// Validates the scheme, port and host of a download URL: it must be
+        /// absolute, https, on port 443, and point to a GitHub host.
+        /// <paramref name="reason"/> describes why a URL was rejected.
         /// </summary>
         internal static bool IsAllowedDownloadUrl(string url, out string reason)
         {
@@ -173,6 +173,76 @@ namespace SCUMQuestEditor.Updater
                 reason = "the URL is not a valid absolute URL";
                 return false;
             }
+
+            return ValidateGitHubHost(uri, out reason);
+        }
+
+        /// <summary>
+        /// Path prefixes this updater is locked to: release downloads (and API
+        /// asset URLs) of the ntoff/SCUMQuestEditor repository only. Without
+        /// this pin, a copied updater could be pointed at another repository's
+        /// release - e.g. a malware drop hosted on GitHub.
+        /// </summary>
+        private static readonly string[] AllowedRepoPathPrefixes =
+        {
+            "/ntoff/SCUMQuestEditor/releases/download/",
+            "/repos/ntoff/SCUMQuestEditor/",
+        };
+
+        /// <summary>
+        /// In addition to <see cref="IsAllowedDownloadUrl"/>, requires the URL
+        /// to point into the locked ntoff/SCUMQuestEditor repository. Use this
+        /// for the URL the update was requested with; redirect targets (which
+        /// no longer contain repository information) are checked with the host
+        /// validation only.
+        /// </summary>
+        internal static bool IsLockedRepoDownloadUrl(string url, out string reason)
+        {
+            reason = string.Empty;
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
+            {
+                reason = "the URL is not a valid absolute URL";
+                return false;
+            }
+
+            if (!ValidateGitHubHost(uri, out reason))
+                return false;
+
+            string path = uri.AbsolutePath;
+
+            // Reject dot segments (and their percent-encoded forms) so the
+            // repository prefix below cannot be escaped via path tricks such
+            // as ../.. - servers normalize those segments before routing.
+            if (path.Contains("..", StringComparison.Ordinal) ||
+                path.Contains("%2e", StringComparison.OrdinalIgnoreCase))
+            {
+                reason = "the URL contains forbidden path segments";
+                return false;
+            }
+
+            bool repoOk = false;
+            foreach (string prefix in AllowedRepoPathPrefixes)
+            {
+                if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                {
+                    repoOk = true;
+                    break;
+                }
+            }
+
+            if (!repoOk)
+            {
+                reason = "the URL does not point to the locked repository ntoff/SCUMQuestEditor";
+                return false;
+            }
+
+            return true;
+        }
+
+        private static bool ValidateGitHubHost(Uri uri, out string reason)
+        {
+            reason = string.Empty;
 
             if (!string.Equals(uri.Scheme, "https", StringComparison.OrdinalIgnoreCase))
             {
@@ -569,9 +639,10 @@ namespace SCUMQuestEditor.Updater
             {
                 Program.Log($"Update started. url={_options.Url} dir={_options.Dir}");
 
-                // Security: only download from GitHub over https, and refuse a
-                // malformed checksum before any network or file activity.
-                if (!Program.IsAllowedDownloadUrl(_options.Url!, out string urlError))
+                // Security: only download from the locked repository over
+                // https, and refuse a malformed checksum before any network
+                // or file activity.
+                if (!Program.IsLockedRepoDownloadUrl(_options.Url!, out string urlError))
                     throw new SecurityAbortException($"Refusing to download: {urlError}.");
 
                 if (!string.IsNullOrEmpty(_options.Sha256) &&

@@ -36,4 +36,6 @@ This tool does not collect user information or usage statistics. It does include
 to github to check against the latest version tag. When an update is available, the tool can also download and install the release zip
 directly from github using the bundled updater program. Checking for updates is normally user driven; an optional setting (disabled by
 default) can check for updates automatically on startup, but nothing is ever downloaded or installed without the user explicitly
-confirming. See github's privacy policies for the data they would collect during such an action.
+confirming. The bundled updater is locked to this project's repository: it only accepts https download URLs from
+ntoff/SCUMQuestEditor on github and verifies the SHA-256 digest of every release zip before installing it.
+See github's privacy policies for the data they would collect during such an action.
