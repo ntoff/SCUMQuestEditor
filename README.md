@@ -17,7 +17,9 @@ https://docs.google.com/document/d/1B1qooypdebE2xvJ33cb-BIH5MEEsvi9w4v-vrgcYO1k
 This tool is provided as-is with no warranty.
 
 This is an unofficial, community made tool not associated with gamepires or the scum development team.  
-It is free for non-commercial use.
+It is free for non-commercial use. 
+
+https://github.com/ntoff/SCUMQuestEditor is the only "official" place to get this tool.
 
 You can customize the default file saving format  
 Available placeholders:
@@ -29,6 +31,12 @@ Available placeholders:
 
 Includes "open with" support and support for opening quest files by dragging them onto the main window.  
 It attempts to do some basic validation by making sure certain elements aren't missing or empty but doesn't perform full json validation  
+
+# Updates
+
+Includes an auto update checker (opt-in) and a data file updater. The data file updater is manual only.  
+Occasionally the data files will be updated to include new game items or remove old ones without an update  
+to the main program. In these cases you can use the data file update option to download just the data files.
 
 # Privacy
 
